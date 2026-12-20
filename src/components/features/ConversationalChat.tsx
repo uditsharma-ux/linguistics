@@ -32,7 +32,7 @@ export const ConversationalChat: React.FC = () => {
   return (
     <div className="flex flex-col h-screen bg-ivory">
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto p-lg md:p-2xl space-y-lg">
+      <div className="flex-1 overflow-y-auto p-md md:p-2xl space-y-md md:space-y-lg">
         <AnimatePresence mode="popLayout">
           {messages.length === 0 ? (
             <motion.div
@@ -59,7 +59,7 @@ export const ConversationalChat: React.FC = () => {
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <Card
-                  className={`max-w-md md:max-w-lg ${
+                  className={`max-w-sm md:max-w-lg ${
                     msg.role === 'user'
                       ? 'bg-burgundy text-ivory'
                       : 'bg-white border-text-secondary border-opacity-20'

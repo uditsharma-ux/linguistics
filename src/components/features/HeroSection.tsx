@@ -19,7 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onGetStarted }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="font-serif text-6xl md:text-7xl text-text-primary leading-tight"
+          className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-text-primary leading-tight"
         >
           Style, intelligently defined.
         </motion.h1>
