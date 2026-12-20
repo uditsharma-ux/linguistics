@@ -1,4 +1,4 @@
-import { colors, fontFamily, spacing } from './src/config/designTokens.js';
+import { colors, fontFamily, spacing } from './src/config/designTokens';
 
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
