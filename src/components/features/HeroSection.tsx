@@ -14,7 +14,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onGetStarted }) => {
       transition={{ duration: 0.8 }}
       className="relative min-h-screen bg-ivory flex items-center justify-center px-md"
     >
-      <div className="max-w-4xl mx-auto text-center space-y-lg">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ staggerChildren: 0.2, delayChildren: 0.1 }}
+        className="max-w-4xl mx-auto text-center space-y-lg"
+      >
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -43,7 +48,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onGetStarted }) => {
             Start Styling →
           </Button>
         </motion.div>
-      </div>
+      </motion.div>
     </motion.section>
   );
 };
