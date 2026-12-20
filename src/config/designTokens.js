@@ -1,13 +1,13 @@
 export const colors = {
   ivory: '#F7F6F2',
-  black: '#111111',
-  gray: '#777777',
+  'text-primary': '#111111',
+  'text-secondary': '#777777',
   burgundy: '#58252D',
 };
 
-export const typography = {
-  serif: "'Playfair Display', serif",
-  sans: "'Inter', sans-serif",
+export const fontFamily = {
+  serif: ["'Playfair Display'", 'serif'],
+  sans: ["'Inter'", 'sans-serif'],
 };
 
 export const spacing = {
