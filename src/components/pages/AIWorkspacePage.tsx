@@ -8,7 +8,7 @@ import { useStylingStore } from '../../store/stylingStore';
 export const AIWorkspacePage: React.FC = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [recommendations, setRecommendations] = useState<any[]>([]);
-  const { messages } = useStylingStore();
+  const { messages, isLoading } = useStylingStore();
 
   // Show onboarding on first visit
   React.useEffect(() => {
@@ -26,7 +26,9 @@ export const AIWorkspacePage: React.FC = () => {
             onRecommendationsUpdate={setRecommendations}
           />
         }
-        recommendations={<RecommendationsPanel items={recommendations} />}
+        recommendations={
+          <RecommendationsPanel items={recommendations} isLoading={isLoading} />
+        }
       />
 
       {showOnboarding && (
