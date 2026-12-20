@@ -2,6 +2,7 @@ export const colors = {
   ivory: '#F7F6F2',
   'text-primary': '#111111',
   'text-secondary': '#777777',
+  gray: '#777777',
   burgundy: '#58252D',
 };
 

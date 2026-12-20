@@ -23,6 +23,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <motion.button
+      type="button"
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       className={`${baseClass} ${variantClass} ${className}`}
