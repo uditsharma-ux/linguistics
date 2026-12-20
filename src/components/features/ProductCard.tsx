@@ -1,13 +1,20 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useStylingStore } from '../../store/stylingStore';
 import type { Product } from '../../data/products';
 
 interface ProductCardProps {
   product: Product;
   index: number;
+  onViewDetails: () => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, index, onViewDetails }) => {
+  const { wishlist, toggleWishlist } = useStylingStore();
+  const isWishlisted = wishlist.includes(product.id);
+  const discount = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -18,8 +25,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
     >
       <div className="relative overflow-hidden rounded-sm bg-white border border-gray-200">
         {/* Image Container */}
-        <motion.div
-          className="relative h-80 overflow-hidden bg-gray-100"
+        <motion.button
+          onClick={onViewDetails}
+          className="relative h-80 overflow-hidden bg-gray-100 w-full cursor-pointer"
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.4 }}
         >
@@ -31,7 +39,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
             whileHover={{ scale: 1.1 }}
             transition={{ duration: 0.5 }}
           />
-          {/* Badge */}
+          {/* Category Badge */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileHover={{ opacity: 1, x: 0 }}
@@ -39,7 +47,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
           >
             {product.category}
           </motion.div>
-        </motion.div>
+
+          {/* Discount Badge */}
+          {discount > 0 && (
+            <motion.div className="absolute top-4 right-4 bg-gold text-burgundy px-3 py-1 rounded-full text-xs font-bold">
+              -{discount}%
+            </motion.div>
+          )}
+
+          {/* Wishlist Button */}
+          <motion.button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWishlist(product.id);
+            }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            className="absolute bottom-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition text-lg"
+          >
+            {isWishlisted ? '❤️' : '🤍'}
+          </motion.button>
+        </motion.button>
 
         {/* Product Info */}
         <motion.div

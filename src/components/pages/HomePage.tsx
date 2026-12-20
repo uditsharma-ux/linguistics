@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ProductGrid } from '../features/ProductGrid';
 import { FloatingChatBot } from '../features/FloatingChatBot';
+import { ProductDetailModal } from '../features/ProductDetailModal';
+import { CartDrawer } from '../features/CartDrawer';
+import { SearchBar } from '../features/SearchBar';
+import { BrandStory } from '../features/BrandStory';
+import { ReviewsSection } from '../features/ReviewsSection';
+import { useStylingStore } from '../../store/stylingStore';
+import { products } from '../../data/products';
 
 export const HomePage: React.FC = () => {
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const { cart } = useStylingStore();
+  const selectedProduct = selectedProductId ? products.find((p) => p.id === selectedProductId) : null;
+
   return (
     <div className="bg-ivory min-h-screen">
       {/* Header */}
@@ -33,9 +45,19 @@ export const HomePage: React.FC = () => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-6 py-2 bg-burgundy text-ivory rounded-sm font-sans text-sm font-semibold"
+              onClick={() => setIsCartOpen(true)}
+              className="relative px-6 py-2 bg-burgundy text-ivory rounded-sm font-sans text-sm font-semibold"
             >
-              Account
+              Cart
+              {cart.length > 0 && (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-2 -right-2 w-5 h-5 bg-gold text-burgundy rounded-full flex items-center justify-center text-xs font-bold"
+                >
+                  {cart.length}
+                </motion.span>
+              )}
             </motion.button>
           </div>
         </div>
@@ -89,8 +111,23 @@ export const HomePage: React.FC = () => {
           </p>
         </motion.div>
 
-        <ProductGrid />
+        <SearchBar />
+        <ProductGrid onSelectProduct={setSelectedProductId} />
       </motion.div>
+
+      {/* Brand Story */}
+      <BrandStory />
+
+      {/* Reviews Section */}
+      <ReviewsSection />
+
+      {/* Modals and Drawers */}
+      <ProductDetailModal
+        product={selectedProduct || null}
+        isOpen={selectedProductId !== null}
+        onClose={() => setSelectedProductId(null)}
+      />
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
       {/* Floating Chatbot */}
       <FloatingChatBot />
