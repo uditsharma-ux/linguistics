@@ -107,13 +107,26 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onComplete }) 
           </div>
 
           {/* Content */}
-          <div className="p-8 space-y-8">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ delay: 0.1 }}
+            className="p-8 space-y-8"
+          >
             {currentStep.content ? (
-              <BodyMd className="text-text-secondary">{currentStep.content}</BodyMd>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.15 }}
+              >
+                <BodyMd className="text-text-secondary">{currentStep.content}</BodyMd>
+              </motion.div>
             ) : (
               'options' in currentStep && (
                 <div className="grid grid-cols-2 gap-3">
-                  {currentStep.options?.map((option) => {
+                  {currentStep.options?.map((option, idx) => {
                     const isSelected =
                       'multiple' in currentStep && currentStep.multiple
                         ? (preferences[currentStep.key as keyof typeof preferences] as string[]).includes(option)
@@ -122,12 +135,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onComplete }) 
                     return (
                       <motion.button
                         key={option}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: idx * 0.05 }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => handleOptionSelect(option)}
                         className={`px-4 py-3 rounded-lg font-medium text-sm transition ${
                           isSelected
-                            ? 'bg-burgundy text-ivory'
+                            ? 'bg-burgundy text-ivory shadow-md'
                             : 'bg-gray-100 text-text-primary hover:bg-gray-200'
                         }`}
                       >
@@ -142,10 +158,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onComplete }) 
             {/* Progress */}
             <div className="flex gap-1">
               {steps.map((_, idx) => (
-                <div
+                <motion.div
                   key={idx}
-                  className={`h-1 flex-1 rounded-full transition ${
-                    idx <= step ? 'bg-burgundy' : 'bg-gray-200'
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.2 + idx * 0.05 }}
+                  className={`h-1 flex-1 rounded-full transition origin-left ${
+                    idx < step ? 'bg-burgundy' : idx === step ? 'bg-burgundy/60' : 'bg-gray-200'
                   }`}
                 />
               ))}
@@ -178,7 +197,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onComplete }) 
             <BodySm className="text-center text-text-tertiary">
               Step {step + 1} of {steps.length}
             </BodySm>
-          </div>
+          </motion.div>
         </motion.div>
       </motion.div>
     </AnimatePresence>

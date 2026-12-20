@@ -35,14 +35,17 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
     scrollToBottom();
   }, [messages]);
 
-  const handleSubmit = async () => {
-    if (!input.trim()) return;
+  const handleSubmit = async (customInput?: string) => {
+    const textToSubmit = customInput || input;
+    if (!textToSubmit.trim()) return;
 
-    addMessage('user', input);
-    setInput('');
+    addMessage('user', textToSubmit);
+    if (!customInput) {
+      setInput('');
+    }
     setIsLoading(true);
 
-    const response = await generateStylingResponse(input);
+    const response = await generateStylingResponse(textToSubmit);
     addMessage('assistant', response);
     setIsLoading(false);
 
@@ -91,24 +94,38 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
               I'll create personalized outfit recommendations.
             </BodyMd>
 
-            <div className="space-y-3 w-full">
+            <motion.div
+              className="space-y-3 w-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+            >
               <Caption>Quick options:</Caption>
               <div className="grid grid-cols-2 gap-2">
-                {QUICK_REQUESTS.map((request) => (
+                {QUICK_REQUESTS.map((request, idx) => (
                   <motion.button
                     key={request}
-                    whileHover={{ scale: 1.02 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.35 + idx * 0.05 }}
+                    whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={() => {
-                      setInput(request);
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = '#58252D';
                     }}
-                    className="px-4 py-3 bg-white border border-gray-300 rounded-lg text-sm font-medium text-text-primary hover:border-burgundy hover:bg-gray-50 transition"
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = '#D1D5DB';
+                    }}
+                    onClick={() => {
+                      handleSubmit(request);
+                    }}
+                    className="px-4 py-3 bg-white border border-gray-300 rounded-lg text-sm font-medium text-text-primary hover:bg-gray-50 transition cursor-pointer"
                   >
                     {request}
                   </motion.button>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         ) : (
           <>
@@ -208,7 +225,7 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={handleSubmit}
+            onClick={() => handleSubmit()}
             disabled={!input.trim() || isLoading}
             className="px-6 py-3 bg-burgundy text-ivory rounded-lg font-medium hover:opacity-90 disabled:opacity-50 transition"
           >
