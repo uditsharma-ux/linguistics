@@ -36,11 +36,12 @@ export const AIPromptComposer: React.FC<AIPromptComposerProps> = ({ onSubmit }) 
       className="w-full space-y-lg"
     >
       <div className="space-y-md">
-        <label className="font-sans text-sm text-text-secondary uppercase tracking-wide">
+        <label htmlFor="style-prompt" className="font-sans text-sm text-text-secondary uppercase tracking-wide">
           Describe your style
         </label>
         <div className="flex gap-md">
           <Input
+            id="style-prompt"
             placeholder="Style me for..."
             value={prompt}
             onChange={setPrompt}

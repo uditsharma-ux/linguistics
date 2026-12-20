@@ -5,6 +5,8 @@ interface InputProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  id?: string;
+  'aria-label'?: string;
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -12,8 +14,12 @@ export const Input: React.FC<InputProps> = ({
   value,
   onChange,
   className = '',
+  id,
+  'aria-label': ariaLabel,
 }) => (
   <input
+    id={id}
+    aria-label={ariaLabel}
     type="text"
     placeholder={placeholder}
     value={value}
