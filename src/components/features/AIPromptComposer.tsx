@@ -12,9 +12,10 @@ const EXAMPLE_PROMPTS = [
 
 interface AIPromptComposerProps {
   onSubmit?: (prompt: string) => void;
+  isCompact?: boolean;
 }
 
-export const AIPromptComposer: React.FC<AIPromptComposerProps> = ({ onSubmit }) => {
+export const AIPromptComposer: React.FC<AIPromptComposerProps> = ({ onSubmit, isCompact = false }) => {
   const [prompt, setPrompt] = useState('');
 
   const handleSubmit = () => {
@@ -27,6 +28,27 @@ export const AIPromptComposer: React.FC<AIPromptComposerProps> = ({ onSubmit }) 
   const handleExampleClick = (example: string) => {
     setPrompt(example);
   };
+
+  if (isCompact) {
+    return (
+      <div className="flex gap-2">
+        <Input
+          id="style-prompt"
+          placeholder="Ask me..."
+          value={prompt}
+          onChange={setPrompt}
+          className="flex-1 !text-xs !px-2 !py-1"
+        />
+        <Button
+          variant="primary"
+          onClick={handleSubmit}
+          className="!px-3 !py-1 !text-xs"
+        >
+          Send
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <motion.div

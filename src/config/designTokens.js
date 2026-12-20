@@ -4,6 +4,7 @@ export const colors = {
   'text-secondary': '#777777',
   gray: '#777777',
   burgundy: '#58252D',
+  gold: '#D4AF37',
 };
 
 export const fontFamily = {
