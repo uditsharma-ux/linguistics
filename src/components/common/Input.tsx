@@ -27,6 +27,6 @@ export const Input: React.FC<InputProps> = ({
     value={value}
     onChange={(e) => onChange(e.target.value)}
     onKeyPress={onKeyPress}
-    className={`w-full px-md py-md bg-transparent border border-text-secondary rounded-sm focus:outline-none focus:border-burgundy transition-colors ${className}`}
+    className={`w-full px-md py-md text-base bg-transparent border border-text-secondary rounded-lg focus:outline-none focus:border-burgundy focus:ring-1 focus:ring-burgundy/20 transition-all placeholder:text-text-tertiary ${className}`}
   />
 );
