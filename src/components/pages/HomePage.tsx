@@ -12,9 +12,9 @@ export const STUDIO_PATH = '/atelier';
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const reduceMotion = usePrefersReducedMotion();
-  const { setUploadedImage, setOccasion } = useStylingStore();
+  const { setUploadedImage, setOccasion, setCurrentPrompt } = useStylingStore();
 
-  const enterStudio = async (context?: { uploadedImage?: File; occasion?: string }) => {
+  const enterStudio = async (context?: { uploadedImage?: File; occasion?: string; prompt?: string }) => {
     if (context?.uploadedImage) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -25,6 +25,9 @@ export const HomePage: React.FC = () => {
     }
     if (context?.occasion) {
       setOccasion(context.occasion);
+    }
+    if (context?.prompt) {
+      setCurrentPrompt(context.prompt);
     }
     navigate(STUDIO_PATH);
   };

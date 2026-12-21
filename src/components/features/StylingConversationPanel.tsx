@@ -194,6 +194,28 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
           </motion.div>
         )}
 
+        {/* Quick Action Buttons */}
+        {!input.trim() && messages.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-wrap gap-2 pb-2 border-b border-gray-200"
+          >
+            {QUICK_REQUESTS.map((request) => (
+              <motion.button
+                key={request}
+                type="button"
+                onClick={() => handleSubmit(request)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="px-3 py-1 text-xs font-medium text-burgundy border border-burgundy rounded-full hover:bg-burgundy/5 transition"
+              >
+                {request}
+              </motion.button>
+            ))}
+          </motion.div>
+        )}
+
         {/* Input Controls */}
         <div className="flex gap-3 items-end">
           <input
@@ -218,7 +240,7 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
             value={input}
             onChange={setInput}
             onKeyPress={(e) => e.key === 'Enter' && !isLoading && handleSubmit()}
-            placeholder="Describe your style..."
+            placeholder="Describe your style, occasion, mood, or upload an image..."
             className="flex-1"
           />
 
@@ -234,7 +256,7 @@ export const StylingConversationPanel: React.FC<StylingConversationPanelProps> =
         </div>
 
         <BodySm className="text-text-tertiary text-center">
-          AI-powered styling • Your preferences influence recommendations
+          🤖 DEMO MODE • AI responses are simulated. Connect your Claude API key for real recommendations.
         </BodySm>
       </motion.div>
     </div>

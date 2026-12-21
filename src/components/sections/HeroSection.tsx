@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
-import { MOBILE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { ENTRANCE_TRANSITION } from '../../lib/motion';
 import { LazyImage } from '../common/LazyImage';
 
@@ -13,14 +12,13 @@ export const HERO_IMAGE = {
 } as const;
 
 interface HeroSectionProps {
-  onEnterStudio: (context?: { uploadedImage?: File; occasion?: string }) => void;
+  onEnterStudio: (context?: { uploadedImage?: File; occasion?: string; prompt?: string }) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onEnterStudio }) => {
-  const isMobile = useMediaQuery(MOBILE_QUERY);
   const reduceMotion = usePrefersReducedMotion();
-  const [hoverNav, setHoverNav] = useState<string | null>(null);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [prompt, setPrompt] = useState<string>('');
   const [selectedOccasion, setSelectedOccasion] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,10 +34,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onEnterStudio }) => {
     if (file) setUploadedImage(file);
   };
 
-  const handleSubmitStyling = () => {
+  const submitStyling = (textPrompt?: string) => {
     onEnterStudio({
       uploadedImage: uploadedImage || undefined,
       occasion: selectedOccasion || occasions[0],
+      prompt: textPrompt || prompt || undefined,
     });
   };
 
@@ -67,53 +66,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onEnterStudio }) => {
       {/* Additional vignette for depth */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-charcoal/60 pointer-events-none" />
 
-      {/* Header: Logo + Navigation */}
-      <header className="relative z-30 flex items-center justify-between px-6 md:px-12 py-6">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={ENTRANCE_TRANSITION}
-          className="text-xl font-display font-semibold text-ivory tracking-tight"
-        >
-          Ⓛ LINGUISTICS
-        </motion.div>
-
-        {/* Navigation — desktop only */}
-        {!isMobile && (
-          <nav className="flex gap-8 lg:gap-12 font-body text-xs uppercase tracking-widest">
-            {['Stylist', 'Wardrobe', 'Discover', 'Saved'].map((item, idx) => (
-              <motion.button
-                key={item}
-                type="button"
-                onClick={item === 'Stylist' ? handleSubmitStyling : undefined}
-                onHoverStart={() => setHoverNav(item)}
-                onHoverEnd={() => setHoverNav(null)}
-                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...ENTRANCE_TRANSITION, delay: idx * 0.08 }}
-                className={`pb-1 relative transition-colors duration-150 ${
-                  item === 'Stylist'
-                    ? 'text-burgundy-light hover:text-burgundy font-semibold'
-                    : 'text-ivory/70 hover:text-ivory'
-                }`}
-              >
-                {item}
-                {hoverNav === item && (
-                  <motion.div
-                    layoutId="nav-underline"
-                    className="absolute bottom-0 left-0 right-0 h-px bg-burgundy-light"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                  />
-                )}
-              </motion.button>
-            ))}
-          </nav>
-        )}
-      </header>
 
       {/* Main content area */}
-      <div className="relative z-20 h-[calc(100%-80px)] flex flex-col lg:flex-row items-center justify-between px-6 md:px-12 py-8 lg:py-0">
+      <div className="relative z-20 h-screen flex flex-col lg:flex-row items-center justify-between px-6 md:px-12 py-8 lg:py-0">
 
         {/* LEFT SIDE: Typography + AI Styling Prompt */}
         <motion.div
@@ -152,19 +107,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onEnterStudio }) => {
             transition={{ ...ENTRANCE_TRANSITION, delay: 0.3 }}
             className="space-y-4"
           >
-            {/* Occasion selector */}
+            {/* Free-text prompt input */}
+            <motion.input
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...ENTRANCE_TRANSITION, delay: 0.35 }}
+              type="text"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && submitStyling()}
+              placeholder="Describe your style, occasion, or mood..."
+              className="w-full px-4 py-3 font-body text-sm bg-ivory/10 border border-ivory/30 rounded-sm text-ivory placeholder:text-ivory/50 focus:outline-none focus:border-ivory focus:bg-ivory/20 transition-all duration-200"
+            />
+
+            {/* Quick action occasion buttons */}
             <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
               {occasions.map((occasion, idx) => (
                 <motion.button
                   key={occasion}
                   type="button"
-                  onClick={() => setSelectedOccasion(occasion)}
+                  onClick={() => {
+                    setSelectedOccasion(occasion);
+                    submitStyling(occasion);
+                  }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ ...ENTRANCE_TRANSITION, delay: 0.35 + idx * 0.05 }}
-                  className={`px-4 py-2 font-body text-sm uppercase tracking-wider rounded-sm transition-all duration-200 border border-ivory/30 ${
+                  transition={{ ...ENTRANCE_TRANSITION, delay: 0.4 + idx * 0.05 }}
+                  className={`px-4 py-2 font-body text-sm uppercase tracking-wider rounded-sm transition-all duration-200 border border-ivory/30 cursor-pointer ${
                     selectedOccasion === occasion
                       ? 'bg-burgundy-light text-charcoal border-burgundy-light'
                       : 'bg-transparent text-ivory/70 hover:border-ivory/60 hover:text-ivory'
@@ -212,7 +183,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onEnterStudio }) => {
               </button>
               <button
                 type="button"
-                onClick={handleSubmitStyling}
+                onClick={() => submitStyling()}
                 className="inline-flex items-center gap-2 px-8 py-3 bg-burgundy-light text-charcoal font-body text-sm font-bold uppercase tracking-wider rounded-sm hover:bg-burgundy transition-all duration-200 group"
               >
                 Start Styling
