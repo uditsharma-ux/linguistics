@@ -40,6 +40,20 @@ cd linguistics
 npm install
 ```
 
+### Claude API key (AI styling)
+
+The AI styling service (`src/lib/anthropic/`) reads `ANTHROPIC_API_KEY` from the environment.
+
+```bash
+cp .env.example .env
+# then edit .env and set ANTHROPIC_API_KEY (get a key at https://console.anthropic.com)
+```
+
+- `.env` is gitignored — never commit it.
+- Keep the variable name as-is: do **not** prefix it with `VITE_`, which would inline the key into the browser bundle.
+- The client is meant to run server-side (API route / serverless function), not in the browser.
+- Tests mock the API and need no key: `npm test tests/lib/anthropic/styling.test.ts`.
+
 ### Development
 
 ```bash
