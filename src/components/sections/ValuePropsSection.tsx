@@ -1,120 +1,182 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
-import { CARD_LIFT_PX, ENTRANCE_S, FAST_TRANSITION } from '../../lib/motion';
+import { ENTRANCE_TRANSITION } from '../../lib/motion';
 import { LazyImage } from '../common/LazyImage';
-import { Reveal } from '../common/Reveal';
 
-interface ValueProp {
-  id: string;
-  title: string;
-  copy: string;
-  image: string;
-  imageAlt: string;
-  icon: React.ReactNode;
-}
-
-const iconProps = {
-  width: 24,
-  height: 24,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.5,
-  'aria-hidden': true,
-} as const;
-
-export const VALUE_PROPS: ValueProp[] = [
+const EXAMPLE_OUTFITS = [
   {
-    id: 'personalized',
-    title: 'Personalized',
-    copy: 'Your proportions, palette and occasions shape every recommendation. Nothing generic, nothing off the rack.',
-    image: '/images/value-personalized.jpg',
-    imageAlt: 'A single tailored garment shown alone, suggesting a considered, personal wardrobe',
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-      </svg>
-    ),
+    id: 'business-casual',
+    title: 'Business Casual',
+    image: '/images/outfit-business-casual.jpg',
+    description: 'Professional yet approachable. Tailored blazer, elevated basics, and refined accessories for client meetings.',
   },
   {
-    id: 'ai-powered',
-    title: 'AI-Powered',
-    copy: 'A stylist that understands cut, fabric and colour, and explains why a look works before you commit.',
-    image: '/images/value-ai-powered.jpg',
-    imageAlt: 'A draped dark garment in studio light, representing precise, intelligent curation',
-    icon: (
-      <svg {...iconProps}>
-        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-      </svg>
-    ),
+    id: 'layered',
+    title: 'Layered Elegance',
+    image: '/images/outfit-layered.jpg',
+    description: 'Textural sophistication through thoughtful layering. Each piece complements the others in fabric weight and tone.',
   },
   {
-    id: 'instant',
-    title: 'Instant',
-    copy: 'Describe the moment and receive a complete outfit in seconds, ready to refine, swap and save.',
-    image: '/images/value-instant.jpg',
-    imageAlt: 'A burgundy piece against a dark ground, evoking an effortless, ready-to-wear moment',
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-    ),
+    id: 'evening',
+    title: 'Evening Out',
+    image: '/images/outfit-evening.jpg',
+    description: 'Effortless polish. A fluid silhouette balanced with structured pieces for dinner or cultural events.',
+  },
+  {
+    id: 'weekend',
+    title: 'Weekend Escape',
+    image: '/images/outfit-weekend.jpg',
+    description: 'Comfort meets style. Relaxed proportions in coordinated neutrals that work from morning to night.',
   },
 ];
 
 export const ValuePropsSection: React.FC = () => {
   const reduceMotion = usePrefersReducedMotion();
+  const [activeOutfit, setActiveOutfit] = useState(0);
 
   return (
     <section
       aria-labelledby="value-props-heading"
       data-testid="value-props-section"
-      className="bg-charcoal px-6 py-16 md:py-24"
+      className="relative bg-charcoal overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl">
-        <Reveal variant="fade" inView className="mb-12 md:mb-16">
+      {/* Gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-charcoal via-charcoal-medium to-charcoal-dark pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 md:py-32">
+        {/* Section Header */}
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={ENTRANCE_TRANSITION}
+          viewport={{ once: true, margin: '-100px' }}
+          className="mb-16 text-center"
+        >
           <h2
             id="value-props-heading"
-            className="text-center font-display text-[32px] font-medium text-ivory md:text-[40px]"
+            className="font-display text-5xl md:text-6xl font-bold text-ivory mb-6 leading-tight"
           >
-            Style, considered
+            How LINGUISTICS Works
           </h2>
-        </Reveal>
-        <ul
-          data-testid="value-props-grid"
-          className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+          <p className="font-body text-lg text-ivory/80 max-w-2xl mx-auto">
+            Upload an image or describe your moment. AI analyzes your preferences, body proportions, and palette. Instantly receive complete, personalized outfits with explanations.
+          </p>
+        </motion.div>
+
+        {/* Three-Step Flow */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 mb-20">
+          {[
+            {
+              step: '01',
+              title: 'Understand You',
+              description: 'Share your style profile, body type, and preferred colors. Upload images for reference or inspiration.',
+              icon: '🎨',
+            },
+            {
+              step: '02',
+              title: 'Analyze Garments',
+              description: 'AI evaluates fabric, cut, proportions, and how pieces interact with your unique attributes.',
+              icon: '👁',
+            },
+            {
+              step: '03',
+              title: 'Compose Outfits',
+              description: 'Complete, editorial outfits arrive in seconds. Swap pieces, refine details, or save to your wardrobe.',
+              icon: '✨',
+            },
+          ].map((item, idx) => (
+            <motion.div
+              key={item.step}
+              initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ ...ENTRANCE_TRANSITION, delay: idx * 0.1 }}
+              viewport={{ once: true, margin: '-80px' }}
+              className="flex flex-col gap-4"
+            >
+              <div className="flex items-start gap-4">
+                <span className="font-display text-5xl font-bold text-burgundy-light">{item.step}</span>
+                <div className="flex-1">
+                  <h3 className="font-display text-2xl font-bold text-ivory mb-2">{item.title}</h3>
+                  <p className="font-body text-ivory/70 leading-relaxed">{item.description}</p>
+                </div>
+              </div>
+              {idx < 2 && (
+                <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 transform">
+                  <svg className="w-6 h-6 text-burgundy-light/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              )}
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Example Outfits Showcase */}
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={ENTRANCE_TRANSITION}
+          viewport={{ once: true, margin: '-80px' }}
+          className="mt-24"
         >
-          {VALUE_PROPS.map((prop, i) => (
-            <motion.li
-              key={prop.id}
-              data-testid="value-prop"
-              data-motion={reduceMotion ? 'none' : 'scale'}
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 20 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              // Hover lift is its own 150ms transition: the staggered 0.5s entrance
-              // (and its delay) must not slow it down.
-              whileHover={reduceMotion ? undefined : { y: -CARD_LIFT_PX, transition: FAST_TRANSITION }}
-              transition={{ duration: ENTRANCE_S, delay: i * 0.1, ease: 'easeOut' }}
-              className="flex flex-col items-start gap-6 border border-ivory/15 bg-charcoal-dark p-8 transition-shadow duration-150 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6)] motion-reduce:transition-none"
+          <h3 className="font-display text-3xl font-bold text-ivory mb-8 text-center">Example Outfits</h3>
+
+          {/* Featured Outfit */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center mb-12">
+            <motion.div
+              key={activeOutfit}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.3 }}
+              className="relative overflow-hidden rounded-lg"
             >
               <LazyImage
-                src={prop.image}
-                alt={prop.imageAlt}
-                width={200}
-                height={200}
-                interactive
-                wrapperClassName="w-[200px] max-w-full"
+                src={EXAMPLE_OUTFITS[activeOutfit].image}
+                alt={EXAMPLE_OUTFITS[activeOutfit].title}
+                width={600}
+                height={700}
+                wrapperClassName="!aspect-auto"
               />
-              <span className="text-ivory">{prop.icon}</span>
-              <h3 className="font-display text-2xl font-medium text-ivory">{prop.title}</h3>
-              <p className="font-body text-sm text-ivory/80 md:text-base">{prop.copy}</p>
-            </motion.li>
-          ))}
-        </ul>
+            </motion.div>
+
+            <div className="space-y-6">
+              <motion.div
+                key={`text-${activeOutfit}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.1 }}
+              >
+                <h4 className="font-display text-4xl font-bold text-ivory mb-3">
+                  {EXAMPLE_OUTFITS[activeOutfit].title}
+                </h4>
+                <p className="font-body text-lg text-ivory/80 leading-relaxed mb-6">
+                  {EXAMPLE_OUTFITS[activeOutfit].description}
+                </p>
+              </motion.div>
+
+              {/* Outfit Navigation */}
+              <div className="grid grid-cols-2 gap-3">
+                {EXAMPLE_OUTFITS.map((outfit, idx) => (
+                  <motion.button
+                    key={outfit.id}
+                    onClick={() => setActiveOutfit(idx)}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`p-3 rounded-lg text-sm font-body font-semibold uppercase tracking-wider transition-all duration-200 ${
+                      activeOutfit === idx
+                        ? 'bg-burgundy-light text-charcoal'
+                        : 'bg-charcoal-dark border border-ivory/20 text-ivory hover:border-ivory/40'
+                    }`}
+                  >
+                    {outfit.title}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

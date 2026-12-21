@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { useNavigate } from 'react-router-dom';
 import { HeroSection } from '../sections/HeroSection';
 import { ValuePropsSection } from '../sections/ValuePropsSection';
+import { useStylingStore } from '../../store/stylingStore';
 
 /** Destination of every "Enter Studio" CTA (routing finalised in Task 3.3). */
 export const STUDIO_PATH = '/atelier';
@@ -11,7 +12,22 @@ export const STUDIO_PATH = '/atelier';
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const reduceMotion = usePrefersReducedMotion();
-  const enterStudio = () => navigate(STUDIO_PATH);
+  const { setUploadedImage, setOccasion } = useStylingStore();
+
+  const enterStudio = async (context?: { uploadedImage?: File; occasion?: string }) => {
+    if (context?.uploadedImage) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        setUploadedImage(dataUrl);
+      };
+      reader.readAsDataURL(context.uploadedImage);
+    }
+    if (context?.occasion) {
+      setOccasion(context.occasion);
+    }
+    navigate(STUDIO_PATH);
+  };
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -37,7 +53,7 @@ export const HomePage: React.FC = () => {
           </h2>
           <button
             type="button"
-            onClick={enterStudio}
+            onClick={() => enterStudio()}
             className="mt-8 min-h-[48px] border border-ivory/40 bg-burgundy px-10 font-body text-[11px] font-semibold uppercase tracking-[0.08em] text-ivory transition-[background-color,transform] duration-150 hover:-translate-y-1 hover:bg-charcoal motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ivory"
           >
             Enter Studio

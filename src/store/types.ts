@@ -19,6 +19,8 @@ export interface StylingState {
   cart: CartItem[];
   wishlist: string[];
   searchQuery: string;
+  uploadedImage?: string; // base64 or data URL
+  occasion?: string; // styling occasion/context
 
   addMessage: (role: 'user' | 'assistant', content: string) => void;
   setCurrentPrompt: (prompt: string) => void;
@@ -33,4 +35,6 @@ export interface StylingState {
   toggleWishlist: (productId: string) => void;
 
   setSearchQuery: (query: string) => void;
+  setUploadedImage: (image?: string) => void;
+  setOccasion: (occasion?: string) => void;
 }

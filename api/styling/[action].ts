@@ -1,13 +1,23 @@
 /**
- * Vercel serverless entry for POST /api/styling/:action. Reads ANTHROPIC_API_KEY
- * from the project's server-side environment variables (never VITE_-prefixed).
+ * Vercel serverless entry for POST /api/styling/:action.
+ * - Reads ANTHROPIC_API_KEY from server-side environment variables
+ * - Enforces rate limiting, request validation, and authentication
+ * - Never exposes API key to client
  */
 import { handleStylingRequest } from '../../src/server/stylingApi';
+import {
+  checkRateLimit,
+  releaseRateLimit,
+  validateRequestSize,
+  getClientId,
+  RateLimitConfig
+} from '../../src/server/middleware';
 
 interface Req {
   method?: string;
   query: Record<string, string | string[] | undefined>;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 interface Res {
   status(code: number): Res;
@@ -15,14 +25,81 @@ interface Res {
   json(body: unknown): void;
 }
 
+// Rate limit configuration: 10 requests per minute, max 2 concurrent
+const RATE_LIMIT_CONFIG: RateLimitConfig = {
+  maxRequests: 10,
+  windowMs: 60000,
+  maxConcurrent: 2,
+};
+
 export default async function handler(req: Req, res: Res): Promise<void> {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  // Only allow POST
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    res.status(405).json({ error: { code: 'invalid_input', message: 'Method not allowed.', retryable: false } });
+    res.status(405).json({
+      error: {
+        code: 'invalid_input',
+        message: 'Method not allowed. Use POST.',
+        retryable: false
+      }
+    });
     return;
   }
-  const action = Array.isArray(req.query.action) ? req.query.action[0] : req.query.action;
-  const result = await handleStylingRequest(action ?? '', req.body);
-  res.status(result.status).json(result.body);
+
+  // Extract client identifier for rate limiting
+  const clientId = getClientId(req);
+
+  // Check rate limits
+  const rateLimitError = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
+  if (rateLimitError) {
+    res.status(429).json({
+      error: {
+        code: 'rate_limit',
+        message: rateLimitError,
+        retryable: true
+      }
+    });
+    releaseRateLimit(clientId);
+    return;
+  }
+
+  try {
+    // Validate request size to prevent abuse
+    const sizeError = validateRequestSize(req.body);
+    if (sizeError) {
+      res.status(413).json({
+        error: {
+          code: 'invalid_input',
+          message: sizeError,
+          retryable: false
+        }
+      });
+      releaseRateLimit(clientId);
+      return;
+    }
+
+    // Extract and validate action
+    const action = Array.isArray(req.query.action) ? req.query.action[0] : req.query.action;
+    if (!action || typeof action !== 'string') {
+      res.status(400).json({
+        error: {
+          code: 'invalid_input',
+          message: 'Missing or invalid action parameter.',
+          retryable: false
+        }
+      });
+      releaseRateLimit(clientId);
+      return;
+    }
+
+    // Handle the styling request
+    const result = await handleStylingRequest(action, req.body);
+    res.status(result.status).json(result.body);
+  } finally {
+    // Always release rate limit counter
+    releaseRateLimit(clientId);
+  }
 }

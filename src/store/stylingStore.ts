@@ -8,6 +8,8 @@ export const useStylingStore = create<StylingState>((set) => ({
   cart: [],
   wishlist: [],
   searchQuery: '',
+  uploadedImage: undefined,
+  occasion: undefined,
 
   addMessage: (role, content) =>
     set((state) => ({
@@ -65,4 +67,8 @@ export const useStylingStore = create<StylingState>((set) => ({
     })),
 
   setSearchQuery: (query) => set({ searchQuery: query }),
+
+  setUploadedImage: (image) => set({ uploadedImage: image }),
+
+  setOccasion: (occasion) => set({ occasion }),
 }));
