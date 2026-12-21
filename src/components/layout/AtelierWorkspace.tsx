@@ -26,7 +26,7 @@ export const AtelierWorkspace: React.FC<AtelierWorkspaceProps> = ({ children, cl
   return (
     <div
       data-testid="atelier-workspace"
-      className={`flex flex-row w-full h-[calc(100vh-56px)] overflow-hidden bg-ivory ${className}`}
+      className={`flex flex-row w-full h-[calc(100vh-56px)] lg:h-[calc(100vh-64px)] overflow-hidden bg-ivory ${className}`}
     >
       <section
         aria-label="Stylist conversation"
