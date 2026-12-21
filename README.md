@@ -2,7 +2,7 @@
 
 An AI-first personal fashion stylist, designed as a product case study. You describe an occasion, a budget in rupees and the colours you like. LINGUISTICS builds a complete outfit, shows why each piece was chosen, and lets you change it piece by piece.
 
-**Live preview (public, no sign-in):** https://linguistics-git-design-cinematic-ai-stylist-linguistic4.vercel.app
+**Live demo (production, public, no sign-in):** https://linguistics-zeta.vercel.app
 **Author:** Udit Kumar Sharma, UI/UX and AI product designer, New Delhi.
 
 | Desktop, home | Desktop, studio |
@@ -89,7 +89,7 @@ All figures are from the final commits.
 - Unit and component tests: `npm test` passes **205 of 205** (13 files). `npm run lint` and `npm run build` are clean.
 - Browser journeys (Playwright, `e2e/`): 27 of 27 on desktop and on mobile against the dev server, a mocked-model run 9 of 9, and a regression journey (`e2e/regression.py`, 16 of 16) covering five reloads, back navigation, explicit garment requirements and saved-look persistence.
 - Deployed preview, checked in a real Chrome session: a 23-step user journey passes. A 12-combination audit from 320px to 1440px found no overflow, broken images or targets under 44px. axe is clean on the homepage and all four studio tabs.
-- Public access: the preview was fetched without credentials (no cookies, no login redirect) and returned 200 on `/`, `/atelier` and `POST /api/styling/status` (`{"ai":false}`).
+- Production (`main`, commit `92e4f7d`): fetched without credentials (no cookies, no login redirect) and returned 200 on `/`, `/atelier` and `POST /api/styling/status` (`{"ai":false}`).
 
 ## Limitations
 
