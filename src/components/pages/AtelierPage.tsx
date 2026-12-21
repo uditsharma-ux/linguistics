@@ -91,10 +91,15 @@ export const AtelierPage: React.FC = () => {
         };
         addImage(uploadedImage);
         await handleImageUpload(uploadedImage);
-        return; // handleImageUpload will trigger the conversation
+        // Now also send the initial message if one exists (process both image + text)
+        if (initialMessage) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          await handleUserMessage(initialMessage);
+        }
+        return;
       }
 
-      // Then send the initial message if one exists
+      // If no image, send the initial message if one exists
       if (initialMessage) {
         await handleUserMessage(initialMessage);
       }

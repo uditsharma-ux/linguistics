@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { OutfitResult as OutfitResultType } from '../../store/atelierStore';
+import { useWardrobeStore } from '../../store/wardrobeStore';
 import { GarmentEditorial } from './GarmentEditorial';
 import { StylingRationale } from './StylingRationale';
 
@@ -16,8 +17,10 @@ interface OutfitResultProps {
 export const OutfitResult: React.FC<OutfitResultProps> = ({ outfit, onSave, onSwap, onKeep }) => {
   const reduceMotion = useReducedMotion();
   const [saved, setSaved] = useState(false);
+  const recordOutfit = useWardrobeStore((s) => s.recordOutfit);
 
   const handleSave = () => {
+    recordOutfit(outfit);
     onSave?.(outfit);
     setSaved(true);
   };
