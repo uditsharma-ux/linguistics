@@ -60,9 +60,9 @@ describe('routing', () => {
     expect(screen.getByTestId('studio')).toBeTruthy();
   });
 
-  it('says plainly that Claude is not connected when the API is unreachable', async () => {
+  it('labels the studio an interactive demo with a rule-based engine when the API is unreachable', async () => {
     renderAt('/atelier');
-    await vi.waitFor(() => expect(screen.getByTestId('mode-status').textContent).toMatch(/isn’t connected/));
+    await vi.waitFor(() => expect(screen.getByTestId('mode-status').textContent).toMatch(/rule-based engine, not an AI model/));
   });
 
   it('shows NotFound for invalid routes with a way home', () => {

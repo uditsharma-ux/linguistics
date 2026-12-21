@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.goto(BASE+"/atelier"); pg.evaluate("localStorage.clear()"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(600)
     def tab(n):
         if mobile: pg.get_by_role("button",name=n,exact=True).click(); pg.wait_for_timeout(250)
-    check("mode says results are rule-based","rule-based" in pg.locator('[data-testid=mode-status]').inner_text())
+    check("Interactive demo pill visible", pg.get_by_text("Interactive demo",exact=True).is_visible()); check("mode shows rule-based, no AI","rule-based engine, not an AI model" in pg.locator('[data-testid=mode-status]').text_content())
     tab("Look"); check("sample label before editing","sample profile" in pg.locator('section[aria-label="Your look"]').inner_text())
     pg.screenshot(path=f"{S}/01-initial.png")
     tab("Stylist")

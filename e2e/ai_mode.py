@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.route("**/api/styling/*",handler)
     errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(BASE+"/atelier"); pg.evaluate("localStorage.clear()"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(700)
-    check("banner says Claude connected","Claude is connected" in pg.locator('[data-testid=mode-status]').inner_text())
+    check("banner says Claude connected","Claude helps interpret" in pg.locator('[data-testid=mode-status]').text_content())
     def say(t): pg.fill('#studio-input',t); pg.keyboard.press("Enter"); pg.wait_for_timeout(900)
     say("Dinner on Saturday, under ₹10,000")
     log=pg.locator('[role=log]').inner_text(); look=pg.locator('section[aria-label="Your look"]').inner_text()

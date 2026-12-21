@@ -20,29 +20,36 @@ const TABS: { id: Tab; label: string }[] = [
 const ModeBanner: React.FC = () => {
   const ai = useStudioStore((s) => s.ai);
   const [open, setOpen] = useState(false);
+  const live = ai.checked && ai.available;
+  const label = live ? 'Claude-assisted' : 'Interactive demo';
+  const summary = !ai.checked
+    ? 'Checking the recommendation engine…'
+    : live
+      ? 'Claude helps interpret requests. Every result is labelled Rule-based or Claude-assisted.'
+      : 'Recommendations come from a rule-based engine, not an AI model.';
   return (
-    <section aria-label="How results are made" className="bg-[#14090b] border-b border-[#2a2a2a] shrink-0">
-      <div className="mx-auto max-w-[1500px] px-4 lg:px-8 py-0.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <p className="text-[14px] text-[#F7F6F2]" data-testid="mode-status">
-          {!ai.checked
-            ? 'Checking whether Claude is connected…'
-            : ai.available
-              ? 'Claude is connected. Results are labelled Rule-based or Claude-assisted.'
-              : 'Claude isn’t connected. Results are rule-based.'}
-        </p>
+    <section aria-label="About these recommendations" className="shrink-0 border-b border-[#2a2a2a] bg-[#0A0A0A]">
+      <div className="mx-auto max-w-[1500px] px-4 lg:px-8 flex flex-wrap items-center gap-x-3">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#4a4a4a] px-3 py-1 text-[13px] font-medium text-[#F7F6F2] my-1.5">
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${live ? 'bg-[#E9C9CF]' : 'bg-[#b9b7b2]'}`} />
+          {label}
+        </span>
+        <p className="hidden sm:block text-[14px] text-[#b9b7b2]" data-testid="mode-status">{summary}</p>
+        <span className="sr-only sm:hidden" data-testid="mode-status-sr">{summary}</span>
         <button
           type="button"
           aria-expanded={open}
+          aria-controls="mode-explainer"
           onClick={() => setOpen((o) => !o)}
-          className={`min-h-[44px] text-[14px] underline underline-offset-4 text-[#e9c9cf] ${focusRing}`}
+          className={`ml-auto min-h-[44px] px-1 text-[14px] underline underline-offset-4 text-[#d6d4cf] hover:text-[#F7F6F2] ${focusRing}`}
         >
-          How this works
+          How it works
         </button>
       </div>
       {open && (
-        <div className="mx-auto max-w-[1500px] px-4 lg:px-8 pb-4 text-[14px] text-[#d6d4cf] grid gap-3 md:grid-cols-3">
-          <p><span className="text-[#F7F6F2] font-medium">Rule-based.</span> A scoring engine ranks every catalogue piece on palette, occasion, aesthetic, silhouette, fit and your saved looks. It always enforces your budget and locks.</p>
-          <p><span className="text-[#F7F6F2] font-medium">Claude-assisted.</span> When connected, Claude reads phrasing the rules don’t know and picks from the engine’s budget-checked shortlist. The app re-checks its pick and falls back to rules if it breaks a limit.</p>
+        <div id="mode-explainer" className="mx-auto max-w-[1500px] px-4 lg:px-8 pb-4 text-[14px] text-[#d6d4cf] grid gap-3 md:grid-cols-3">
+          <p><span className="text-[#F7F6F2] font-medium">Rule-based engine.</span> It scores every catalogue piece on palette, occasion, aesthetic, silhouette, fit and your saved looks, then builds complete looks inside your budget and locks. No AI model is involved in this demo, and each point is shown under “Why this look”.</p>
+          <p><span className="text-[#F7F6F2] font-medium">Claude, when connected.</span> A Claude key would let Claude read phrasing the rules don’t know and pick from the engine’s shortlist. The app re-checks that pick and falls back to rules if it breaks a limit. It isn’t switched on in this preview.</p>
           <p><span className="text-[#F7F6F2] font-medium">Edits.</span> Swap, lock, cheaper, more formal and the like are always done by rules, so they are predictable.</p>
         </div>
       )}
