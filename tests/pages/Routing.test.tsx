@@ -47,26 +47,26 @@ const renderAt = (path: string) =>
 describe('routing', () => {
   it('renders HomePage at / with hero and footer CTAs', () => {
     renderAt('/');
-    expect(screen.getAllByRole('button', { name: 'Enter your styling studio' }).length).toBe(2);
+    expect(screen.getAllByRole('button', { name: 'Enter Studio' }).length).toBe(2);
   });
 
   it('Enter Studio navigates to /atelier', () => {
     renderAt('/');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter your styling studio' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
     expect(screen.getByRole('link', { name: 'Back to Home' })).toBeTruthy();
     expect(screen.getByTestId('atelier-page')).toBeTruthy();
   });
 
   it('footer CTA navigates to /atelier', () => {
     renderAt('/');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter your styling studio' })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[1]);
     expect(screen.getByRole('link', { name: 'Back to Home' })).toBeTruthy();
   });
 
   it('Back to Home returns to /', () => {
     renderAt('/atelier');
     fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    expect(screen.getAllByRole('button', { name: 'Enter your styling studio' })[0]).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Enter Studio' })[0]).toBeTruthy();
   });
 
   it('persists store state across navigation', () => {
@@ -81,7 +81,7 @@ describe('routing', () => {
     });
     expect(screen.getByText('Persisting hello')).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter your styling studio' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
     expect(screen.getByText('Persisting hello')).toBeTruthy();
     expect(useAtelierStore.getState().conversationMessages).toHaveLength(1);
   });
@@ -90,13 +90,13 @@ describe('routing', () => {
     renderAt('/nope');
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    expect(screen.getAllByRole('button', { name: 'Enter your styling studio' })[0]).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Enter Studio' })[0]).toBeTruthy();
   });
 
   it('scrolls to top on route change', () => {
     renderAt('/');
     (window.scrollTo as ReturnType<typeof vi.fn>).mockClear();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter your styling studio' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 });

@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const zone = () => screen.getByRole('button', { name: 'Upload fashion reference image' });
+const zone = () => screen.getByRole('button', { name: 'Drop image or click to upload' });
 const input = () => screen.getByTestId('image-upload-input') as HTMLInputElement;
 const pick = (f: File) => fireEvent.change(input(), { target: { files: [f] } });
 const stored = () => useAtelierStore.getState().uploadedImages;
@@ -68,10 +68,12 @@ describe('ImageUploadZone', () => {
 
   it('stores a valid selected file and shows preview', async () => {
     const cb = vi.fn();
-    render(<ImageUploadZone onUploaded={cb} />);
+    render(<ImageUploadZone onUploaded={cb} analyze={() => new Promise(() => {})} />);
     pick(file('look.png'));
     await waitFor(() => expect(stored()).toHaveLength(1));
-    expect(stored()[0]).toMatchObject({ name: 'look.png', status: 'uploaded' });
+    // Stored as 'uploaded', then flagged 'analyzing' as analysis starts.
+    expect(cb.mock.calls[0][0].status).toBe('uploaded');
+    expect(stored()[0]).toMatchObject({ name: 'look.png', status: 'analyzing' });
     expect(stored()[0].url.startsWith('data:image/png')).toBe(true);
     expect(stored()[0].id).toBeTruthy();
     expect(cb).toHaveBeenCalledTimes(1);

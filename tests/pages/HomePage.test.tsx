@@ -147,13 +147,13 @@ describe('images', () => {
 describe('CTA & keyboard', () => {
   it('hero CTA navigates to /atelier', () => {
     renderHome();
-    fireEvent.click(screen.getAllByRole('button', { name: /enter your styling studio/i })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /enter studio/i })[0]);
     expect(screen.getByText('Atelier destination')).toBeTruthy();
   });
 
   it('footer CTA navigates to /atelier', () => {
     renderHome();
-    const buttons = screen.getAllByRole('button', { name: /enter your styling studio/i });
+    const buttons = screen.getAllByRole('button', { name: /enter studio/i });
     expect(buttons).toHaveLength(2);
     fireEvent.click(buttons[1]);
     expect(screen.getByText('Atelier destination')).toBeTruthy();

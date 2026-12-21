@@ -162,3 +162,14 @@ Udit Sharma — [uditsharma2526@gmail.com](mailto:uditsharma2526@gmail.com)
 ---
 
 **Built with React, TypeScript, Tailwind CSS, and Framer Motion** ✨
+
+## Quality checks
+
+```bash
+npm test               # unit/component tests (Vitest)
+npm run build && npx vite preview --port 4173 &
+npm run test:e2e       # Playwright E2E + screenshots (needs Chrome; CHROME_PATH to override)
+npm run test:a11y      # axe-core scan, results in docs/axe-results.json
+```
+
+See `docs/FEATURES.md` (features, results, known limitations) and `docs/AI_ARCHITECTURE.md`.

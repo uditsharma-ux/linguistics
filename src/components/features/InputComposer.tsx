@@ -17,6 +17,8 @@ export interface InputComposerProps {
   /** Optional hooks for the utility actions. */
   onMoodBoard?: () => void;
   onStyleQuiz?: () => void;
+  /** Called after the user's message is added to the store (triggers AI analysis). */
+  onSend?: (content: string) => void;
 }
 
 const newId = (): string =>
@@ -24,7 +26,7 @@ const newId = (): string =>
     ? crypto.randomUUID()
     : `msg-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-export function InputComposer({ onMoodBoard, onStyleQuiz }: InputComposerProps = {}) {
+export function InputComposer({ onMoodBoard, onStyleQuiz, onSend }: InputComposerProps = {}) {
   const addMessage = useAtelierStore((s) => s.addMessage);
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
@@ -50,7 +52,8 @@ export function InputComposer({ onMoodBoard, onStyleQuiz }: InputComposerProps =
     if (!content) return;
     addMessage({ id: newId(), role: 'user', content, timestamp: new Date() });
     setValue('');
-  }, [value, addMessage]);
+    onSend?.(content);
+  }, [value, addMessage, onSend]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

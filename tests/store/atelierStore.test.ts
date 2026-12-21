@@ -193,7 +193,7 @@ describe('localStorage persistence', () => {
     ]);
   });
 
-  it('persists activeTab, outfitResults and conversationMessages only — not selectedOutfitId', () => {
+  it('persists activeTab, outfitResults, conversationMessages and styleContext only — not selectedOutfitId', () => {
     const s = useAtelierStore.getState();
     s.setActiveTab('canvas');
     s.addOutfitResult(outfit());
@@ -202,7 +202,7 @@ describe('localStorage persistence', () => {
 
     const { state } = readStorage();
     expect(Object.keys(state).sort()).toEqual(
-      ['activeTab', 'conversationMessages', 'outfitResults'].sort(),
+      ['activeTab', 'conversationMessages', 'outfitResults', 'styleContext'].sort(),
     );
     expect(state.activeTab).toBe('canvas');
     expect(state).not.toHaveProperty('selectedOutfitId');

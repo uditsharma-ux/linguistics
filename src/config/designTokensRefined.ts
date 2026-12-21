@@ -98,7 +98,7 @@ export const colors: ColorTokens = {
   burgundyLight: '#8B5A6E',
   burgundyDark: '#3D1F28',
   textPrimary: '#111111',
-  textSecondary: '#666666',
+  textSecondary: '#4d4d4d',
   textTertiary: '#999999',
   borderLight: '#E0E0E0',
   borderDefault: '#BDBDBD',

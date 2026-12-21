@@ -16,9 +16,11 @@ const reducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function ImageUploadZone({ onUploaded }: UseImageUploadOptions = {}) {
-  const { images, upload, removeImage, error, clearError, progress, uploading } =
-    useImageUpload({ onUploaded });
+export function ImageUploadZone({ onUploaded, analyze }: UseImageUploadOptions = {}) {
+  const {
+    images, upload, removeImage, error, clearError, progress, uploading,
+    analyzing, analysisError, clearAnalysisError,
+  } = useImageUpload({ onUploaded, analyze });
   const isMobile = useIsMobile();
   const inputRef = useRef<HTMLInputElement>(null);
   const [hover, setHover] = useState(false);
@@ -85,7 +87,6 @@ export function ImageUploadZone({ onUploaded }: UseImageUploadOptions = {}) {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload fashion reference image"
         className="image-upload__zone"
         style={zoneStyle}
         onClick={openPicker}
@@ -157,6 +158,29 @@ export function ImageUploadZone({ onUploaded }: UseImageUploadOptions = {}) {
             type="button"
             aria-label="Dismiss error"
             onClick={clearError}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+              fontSize: 12, color: colors.burgundy, textDecoration: 'underline', fontFamily: FONT,
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {analyzing && (
+        <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 12, color: colors.textSecondary }}>
+          Analyzing your image...
+        </div>
+      )}
+
+      {analysisError && (
+        <div role="alert" style={{ marginTop: 8, display: 'flex', gap: 8, fontSize: 12, color: colors.burgundy }}>
+          <span>{analysisError}</span>
+          <button
+            type="button"
+            aria-label="Dismiss analysis error"
+            onClick={clearAnalysisError}
             style={{
               background: 'none', border: 'none', cursor: 'pointer', padding: 0,
               fontSize: 12, color: colors.burgundy, textDecoration: 'underline', fontFamily: FONT,

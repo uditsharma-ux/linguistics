@@ -9,10 +9,14 @@ const FONT = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export interface ConversationPanelProps {
   /**
-   * Show the assistant typing indicator. When omitted, it is shown while the
-   * latest message is from the user (i.e. a reply is pending).
+   * Show the assistant typing indicator. When omitted, it is shown while an AI
+   * request is in flight (store `pendingRequests`).
    */
   isTyping?: boolean;
+  /** Forwarded to the composer: runs AI analysis for a sent message. */
+  onSend?: (content: string) => void;
+  /** Invoked by the error banner's Retry button. */
+  onRetry?: () => void;
 }
 
 function TypingIndicator() {
@@ -40,17 +44,19 @@ function TypingIndicator() {
   );
 }
 
-export function ConversationPanel({ isTyping }: ConversationPanelProps = {}) {
+export function ConversationPanel({ isTyping, onSend, onRetry }: ConversationPanelProps = {}) {
   const messages = useAtelierStore((s) => s.conversationMessages);
+  const pending = useAtelierStore((s) => s.pendingRequests);
+  const aiError = useAtelierStore((s) => s.aiError);
   const reduce = useReducedMotion();
   const endRef = useRef<HTMLDivElement>(null);
 
-  const typing = isTyping ?? (messages.length > 0 && messages[messages.length - 1].role === 'user');
+  const typing = isTyping ?? pending > 0;
 
   // Smooth scroll to the newest message / typing indicator.
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
-  }, [messages.length, typing, reduce]);
+  }, [messages.length, typing, aiError, reduce]);
 
   return (
     <section
@@ -101,11 +107,54 @@ export function ConversationPanel({ isTyping }: ConversationPanelProps = {}) {
           messages.map((m) => <MessageBubble key={m.id} message={m} />)
         )}
         {typing && <TypingIndicator />}
+        {aiError && (
+          <div
+            role="alert"
+            data-testid="ai-error"
+            style={{
+              alignSelf: 'flex-start',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              padding: '12px 16px',
+              border: `1px solid ${colors.burgundy}`,
+              borderRadius: 2,
+              color: colors.textPrimary,
+              fontSize: 14,
+              lineHeight: 1.5,
+            }}
+          >
+            <span>{aiError.message}</span>
+            {aiError.retryable && onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                style={{
+                  minHeight: 44,
+                  padding: '0 16px',
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: colors.burgundy,
+                  background: 'transparent',
+                  border: `1px solid ${colors.burgundy}`,
+                  borderRadius: 2,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
         <div ref={endRef} aria-hidden="true" />
       </div>
 
       <div style={{ flexShrink: 0 }}>
-        <InputComposer />
+        <InputComposer onSend={onSend} />
       </div>
     </section>
   );

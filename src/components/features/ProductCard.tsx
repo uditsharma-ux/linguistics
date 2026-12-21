@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { CARD_LIFT_PX, FAST_TRANSITION } from '../../lib/motion';
 import { useStylingStore } from '../../store/stylingStore';
 import type { Product } from '../../data/products';
 
@@ -20,7 +21,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index, onView
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
-      whileHover={{ y: -8 }}
+      whileHover={{ y: -CARD_LIFT_PX, transition: FAST_TRANSITION }}
       className="group cursor-pointer"
     >
       <div className="relative overflow-hidden rounded-sm bg-white border border-gray-200">

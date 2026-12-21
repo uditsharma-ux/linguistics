@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConversationPanel } from '../../../src/components/features/ConversationPanel';
 import { MessageBubble } from '../../../src/components/features/MessageBubble';
@@ -19,7 +19,10 @@ const scrollSpy = vi.fn();
 beforeEach(() => {
   scrollSpy.mockClear();
   Element.prototype.scrollIntoView = scrollSpy as unknown as typeof Element.prototype.scrollIntoView;
-  act(() => useAtelierStore.getState().clearConversation());
+  act(() => {
+    useAtelierStore.getState().clearConversation();
+    useAtelierStore.setState({ aiError: null, pendingRequests: 0 });
+  });
 });
 afterEach(cleanup);
 
@@ -80,13 +83,28 @@ describe('ConversationPanel', () => {
     expect(screen.getByRole('region', { name: 'Conversation' }).style.maxWidth).toBe('640px');
   });
 
-  it('shows typing indicator while the latest message is from the user', () => {
+  it('shows typing indicator while an AI request is in flight', () => {
     render(<ConversationPanel />);
     act(() => useAtelierStore.getState().addMessage(msg({ role: 'user' })));
+    expect(screen.queryByTestId('typing-indicator')).toBeNull();
+    act(() => useAtelierStore.getState().beginRequest());
     expect(screen.getByTestId('typing-indicator')).toBeTruthy();
     expect(screen.getAllByTestId('typing-dot')).toHaveLength(3);
-    act(() => useAtelierStore.getState().addMessage(msg({ role: 'assistant' })));
+    act(() => useAtelierStore.getState().endRequest());
     expect(screen.queryByTestId('typing-indicator')).toBeNull();
+  });
+
+  it('shows an AI error with a working Retry button when retryable', () => {
+    const onRetry = vi.fn();
+    render(<ConversationPanel onRetry={onRetry} />);
+    act(() =>
+      useAtelierStore.getState().setAiError({ code: 'rate_limit', message: 'Too many requests, please wait...', retryable: true }),
+    );
+    expect(screen.getByRole('alert').textContent).toContain('Too many requests');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    act(() => useAtelierStore.getState().setAiError({ code: 'authentication', message: 'API key invalid—check environment', retryable: false }));
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
   it('honors explicit isTyping prop', () => {

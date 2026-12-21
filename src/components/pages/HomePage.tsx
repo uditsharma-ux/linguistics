@@ -1,5 +1,6 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { useNavigate } from 'react-router-dom';
 import { HeroSection } from '../sections/HeroSection';
 import { ValuePropsSection } from '../sections/ValuePropsSection';
@@ -9,7 +10,7 @@ export const STUDIO_PATH = '/atelier';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const enterStudio = () => navigate(STUDIO_PATH);
 
   return (
@@ -21,8 +22,9 @@ export const HomePage: React.FC = () => {
         <motion.section
           aria-labelledby="footer-cta-heading"
           data-testid="footer-cta"
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          data-motion={reduceMotion ? 'none' : 'scale'}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+          whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="bg-burgundy-dark px-6 py-16 text-center md:py-24"
@@ -36,8 +38,7 @@ export const HomePage: React.FC = () => {
           <button
             type="button"
             onClick={enterStudio}
-            aria-label="Enter your styling studio"
-            className="mt-8 min-h-[48px] border border-ivory/40 bg-burgundy px-10 font-body text-[11px] font-semibold uppercase tracking-[0.08em] text-ivory transition-transform duration-150 hover:bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+            className="mt-8 min-h-[48px] border border-ivory/40 bg-burgundy px-10 font-body text-[11px] font-semibold uppercase tracking-[0.08em] text-ivory transition-[background-color,transform] duration-150 hover:-translate-y-1 hover:bg-charcoal motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ivory"
           >
             Enter Studio
           </button>

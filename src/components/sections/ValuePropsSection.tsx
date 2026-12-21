@@ -1,6 +1,9 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { CARD_LIFT_PX, ENTRANCE_S, FAST_TRANSITION } from '../../lib/motion';
 import { LazyImage } from '../common/LazyImage';
+import { Reveal } from '../common/Reveal';
 
 interface ValueProp {
   id: string;
@@ -63,7 +66,7 @@ export const VALUE_PROPS: ValueProp[] = [
 ];
 
 export const ValuePropsSection: React.FC = () => {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <section
@@ -72,12 +75,14 @@ export const ValuePropsSection: React.FC = () => {
       className="bg-charcoal px-6 py-16 md:py-24"
     >
       <div className="mx-auto max-w-7xl">
-        <h2
-          id="value-props-heading"
-          className="mb-12 text-center font-display text-[32px] font-medium text-ivory md:mb-16 md:text-[40px]"
-        >
-          Style, considered
-        </h2>
+        <Reveal variant="fade" inView className="mb-12 md:mb-16">
+          <h2
+            id="value-props-heading"
+            className="text-center font-display text-[32px] font-medium text-ivory md:text-[40px]"
+          >
+            Style, considered
+          </h2>
+        </Reveal>
         <ul
           data-testid="value-props-grid"
           className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
@@ -86,18 +91,22 @@ export const ValuePropsSection: React.FC = () => {
             <motion.li
               key={prop.id}
               data-testid="value-prop"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              data-motion={reduceMotion ? 'none' : 'scale'}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 20 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
-              whileHover={reduceMotion ? undefined : { y: -4 }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: 'easeOut' }}
-              className="flex flex-col items-start gap-6 border border-ivory/15 bg-charcoal-dark p-8 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+              // Hover lift is its own 150ms transition: the staggered 0.5s entrance
+              // (and its delay) must not slow it down.
+              whileHover={reduceMotion ? undefined : { y: -CARD_LIFT_PX, transition: FAST_TRANSITION }}
+              transition={{ duration: ENTRANCE_S, delay: i * 0.1, ease: 'easeOut' }}
+              className="flex flex-col items-start gap-6 border border-ivory/15 bg-charcoal-dark p-8 transition-shadow duration-150 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6)] motion-reduce:transition-none"
             >
               <LazyImage
                 src={prop.image}
                 alt={prop.imageAlt}
                 width={200}
                 height={200}
+                interactive
                 wrapperClassName="w-[200px] max-w-full"
               />
               <span className="text-ivory">{prop.icon}</span>

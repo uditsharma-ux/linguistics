@@ -10,17 +10,23 @@ import type Anthropic from '@anthropic-ai/sdk';
 import {
   AIServiceError,
   type GarmentCard,
+  type ImageAnalysis,
   type OutfitRecommendation,
   type RecommendationExplanation,
   type Season,
   type StyleContext,
 } from '../../types/ai';
+import {
+  describeWardrobe,
+  rankByWardrobe,
+  type WardrobeProfile,
+} from '../recommendation/personalization';
 import { DEFAULT_MODEL, getAnthropicClient, toAIServiceError } from './client';
 
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 const MAX_INPUT_CHARS = 8_000;
 
-const EDITORIAL_VOICE = `You are the stylist behind LINGUISTICS, an editorial fashion atelier.
+export const EDITORIAL_VOICE = `You are the stylist behind LINGUISTICS, an editorial fashion atelier.
 Voice: calm, precise, quietly confident — like a fashion editor writing a caption, never a salesperson.
 Avoid exclamation marks, emoji, and filler. Never comment negatively on anyone's body; describe fit and proportion neutrally.`;
 
@@ -47,6 +53,31 @@ const STYLE_CONTEXT_SCHEMA = {
     colorPreferences: { type: 'array', items: { type: 'string' } },
     constraints: { type: 'array', items: { type: 'string' } },
     summary: { type: 'string' },
+  },
+} as const;
+
+const IMAGE_ANALYSIS_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['garments', 'colors', 'styleInsights', 'context'],
+  properties: {
+    garments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['type', 'name', 'color', 'details'],
+        properties: {
+          type: { type: 'string' },
+          name: { type: 'string' },
+          color: { type: 'string' },
+          details: { type: 'string' },
+        },
+      },
+    },
+    colors: { type: 'array', items: { type: 'string' } },
+    styleInsights: { type: 'string' },
+    context: STYLE_CONTEXT_SCHEMA,
   },
 } as const;
 
@@ -105,6 +136,24 @@ export function isStyleContext(v: unknown): v is StyleContext {
   );
 }
 
+export function isImageAnalysis(v: unknown): v is ImageAnalysis {
+  return (
+    isRecord(v) &&
+    Array.isArray(v.garments) &&
+    v.garments.every(
+      (g) =>
+        isRecord(g) &&
+        typeof g.type === 'string' &&
+        typeof g.name === 'string' &&
+        typeof g.color === 'string' &&
+        typeof g.details === 'string',
+    ) &&
+    isStringArray(v.colors) &&
+    typeof v.styleInsights === 'string' &&
+    isStyleContext(v.context)
+  );
+}
+
 interface RawOutfit {
   category: string
   title: string
@@ -133,9 +182,9 @@ function isExplanation(v: unknown): v is { why: string } {
 
 /* ---------------------------------------------------------------- helpers */
 
-async function requestJSON(
+export async function requestJSON(
   system: string,
-  userContent: string,
+  userContent: string | Anthropic.Beta.BetaContentBlockParam[],
   schema: Record<string, unknown>,
   maxTokens: number,
 ): Promise<unknown> {
@@ -175,7 +224,7 @@ async function requestJSON(
   }
 }
 
-function requireInput(value: string, label: string): string {
+export function requireInput(value: string, label: string): string {
   const trimmed = value.trim();
   if (!trimmed) throw new AIServiceError('invalid_input', `${label} must not be empty.`);
   if (trimmed.length > MAX_INPUT_CHARS) {
@@ -184,7 +233,7 @@ function requireInput(value: string, label: string): string {
   return trimmed;
 }
 
-function newId(): string {
+export function newId(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   return c?.randomUUID ? c.randomUUID() : `outfit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -208,10 +257,56 @@ summary is 2-4 words joined by " · ", e.g. "Evening · Intimate · Autumn".`;
   return parsed;
 }
 
+const IMAGE_MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const;
+type ImageMediaType = (typeof IMAGE_MEDIA_TYPES)[number];
+
+function imageBlock(imageUrl: string): Anthropic.Beta.BetaImageBlockParam {
+  const data = /^data:([^;,]+);base64,(.+)$/s.exec(imageUrl);
+  if (data) {
+    const mediaType = data[1];
+    if (!(IMAGE_MEDIA_TYPES as readonly string[]).includes(mediaType)) {
+      throw new AIServiceError('invalid_input', 'Image must be JPG, PNG, GIF or WebP.');
+    }
+    return {
+      type: 'image',
+      source: { type: 'base64', media_type: mediaType as ImageMediaType, data: data[2] },
+    };
+  }
+  if (/^https:\/\//i.test(imageUrl)) {
+    return { type: 'image', source: { type: 'url', url: imageUrl } };
+  }
+  throw new AIServiceError('invalid_input', 'Image must be a base64 data URL or an https URL.');
+}
+
+/**
+ * Reads an uploaded outfit photo: garments, colours, style insights and the
+ * styling context they imply (which feeds generateOutfitRecommendation).
+ */
+export async function analyzeOutfitFromImage(imageUrl: string): Promise<ImageAnalysis> {
+  const block = imageBlock(imageUrl.trim());
+  const system = `${EDITORIAL_VOICE}
+
+Task: study the outfit or garments in the image. List each visible garment (type such as "Base Layer", "Layer", "Bottom", "Shoes", "Accessory"; a short name; its colour; one line of detail on fabric or cut).
+colors lists the dominant palette. styleInsights is 1-2 sentences on the style direction.
+context is the styling context the look suggests (occasion, mood, season, formality, colour preferences); use null where the image gives no signal. Do not identify or describe any person beyond their clothing.`;
+
+  const parsed = await requestJSON(
+    system,
+    [block, { type: 'text', text: 'Analyze the outfit in this image.' }],
+    IMAGE_ANALYSIS_SCHEMA,
+    3_000,
+  );
+  if (!isImageAnalysis(parsed)) {
+    throw new AIServiceError('invalid_response', 'Image analysis response did not match the expected shape.');
+  }
+  return parsed;
+}
+
 /** Builds an outfit from the given wardrobe, with an editorial rationale. */
 export async function generateOutfitRecommendation(
   context: StyleContext,
   wardrobe: GarmentCard[],
+  profile?: WardrobeProfile,
 ): Promise<OutfitRecommendation> {
   if (wardrobe.length === 0) {
     throw new AIServiceError('invalid_input', 'Wardrobe must contain at least one garment.');
@@ -222,10 +317,17 @@ export async function generateOutfitRecommendation(
 Task: compose one outfit for the client using ONLY garments from the wardrobe provided, referenced by id.
 Choose 2-6 pieces that work together for the context. For each chosen piece, write a one-sentence "why".
 category: 2-4 words joined by " · ". title: an evocative 2-3 word name. description: one sentence.
-rationale: 2-3 sentences on why the pieces work together for this occasion and mood.`;
+rationale: 2-3 sentences on why the pieces work together for this occasion and mood.
+If a <wardrobe_profile> is given, it summarises what the client already owns: favour pieces that complement it
+(echo its recurring colours, build on its neutral bases, respect its layering habit) without repeating a look verbatim.`;
 
-  const wardrobeForPrompt = wardrobe.map(({ id, type, name, specifications }) => ({ id, type, name, specifications }));
-  const user = `<style_context>\n${JSON.stringify(context)}\n</style_context>\n<wardrobe>\n${JSON.stringify(wardrobeForPrompt)}\n</wardrobe>`;
+  const ranked = profile ? rankByWardrobe(wardrobe, profile) : wardrobe;
+  const wardrobeForPrompt = ranked.map(({ id, type, name, specifications }) => ({ id, type, name, specifications }));
+  const profileSummary = profile ? describeWardrobe(profile) : '';
+  const user =
+    `<style_context>\n${JSON.stringify(context)}\n</style_context>\n` +
+    (profileSummary ? `<wardrobe_profile>\n${profileSummary}\n</wardrobe_profile>\n` : '') +
+    `<wardrobe>\n${JSON.stringify(wardrobeForPrompt)}\n</wardrobe>`;
 
   const parsed = await requestJSON(system, user, OUTFIT_SCHEMA, 4_000);
   if (!isRawOutfit(parsed)) {

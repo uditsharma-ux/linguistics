@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { useWardrobeStore } from './wardrobeStore';
 import type { AtelierTab } from '../components/layout/atelierTabs';
+import type { StyleContext } from '../types/ai';
 
 export type { AtelierTab };
 
@@ -22,6 +24,8 @@ export interface OutfitResult {
   garments: GarmentCard[]
   rationale: string // "Why this works together"
   createdAt?: Date
+  /** Id of the uploaded image this outfit was generated from, if any. */
+  sourceImageId?: string
 }
 
 export interface ConversationMessage {
@@ -36,8 +40,17 @@ export interface UploadedImage {
   id: string
   name: string
   url: string // base64 data URL (Phase 4 swaps in a file-service URL)
-  status: 'uploaded'
+  status: 'uploaded' | 'analyzing' | 'analyzed' | 'failed'
   timestamp: Date
+  /** Outfit recommendation generated from this image, once analysis succeeds. */
+  outfitId?: string
+}
+
+/** Last AI failure, shown in the conversation with an optional retry. */
+export interface AIErrorState {
+  code: string
+  message: string
+  retryable: boolean
 }
 
 export interface AtelierStore {
@@ -56,17 +69,27 @@ export interface AtelierStore {
   uploadedImages: UploadedImage[]
   addImage: (image: UploadedImage) => void
   removeImage: (imageId: string) => void
+  updateImage: (imageId: string, patch: Partial<Omit<UploadedImage, 'id'>>) => void
 
   // Conversation
   conversationMessages: ConversationMessage[]
   addMessage: (message: ConversationMessage) => void
   clearConversation: () => void
+
+  // AI state: accumulated style context, in-flight request count, last error
+  styleContext: StyleContext | null
+  setStyleContext: (context: StyleContext | null) => void
+  pendingRequests: number
+  beginRequest: () => void
+  endRequest: () => void
+  aiError: AIErrorState | null
+  setAiError: (error: AIErrorState | null) => void
 }
 
 /** The slice of state written to localStorage (selectedOutfitId is session-only). */
 export type PersistedAtelierState = Pick<
   AtelierStore,
-  'activeTab' | 'outfitResults' | 'conversationMessages'
+  'activeTab' | 'outfitResults' | 'conversationMessages' | 'styleContext'
 >;
 
 export const ATELIER_STORE_KEY = 'atelier-store';
@@ -84,13 +107,17 @@ export const useAtelierStore = create<AtelierStore>()(
       setActiveTab: (tab) => set({ activeTab: tab }),
 
       outfitResults: [],
-      addOutfitResult: (outfit) =>
-        set((state) => ({ outfitResults: [...state.outfitResults, outfit] })),
-      deleteOutfit: (id) =>
+      addOutfitResult: (outfit) => {
+        set((state) => ({ outfitResults: [...state.outfitResults, outfit] }));
+        useWardrobeStore.getState().recordOutfit(outfit);
+      },
+      deleteOutfit: (id) => {
+        useWardrobeStore.getState().forgetOutfit(id);
         set((state) => ({
           outfitResults: state.outfitResults.filter((o) => o.id !== id),
           selectedOutfitId: state.selectedOutfitId === id ? null : state.selectedOutfitId,
-        })),
+        }));
+      },
       selectedOutfitId: null,
       setSelectedOutfitId: (id) => set({ selectedOutfitId: id }),
 
@@ -102,12 +129,27 @@ export const useAtelierStore = create<AtelierStore>()(
           uploadedImages: state.uploadedImages.filter((i) => i.id !== imageId),
         })),
 
+      updateImage: (imageId, patch) =>
+        set((state) => ({
+          uploadedImages: state.uploadedImages.map((i) =>
+            i.id === imageId ? { ...i, ...patch } : i,
+          ),
+        })),
+
       conversationMessages: [],
       addMessage: (message) =>
         set((state) => ({
           conversationMessages: [...state.conversationMessages, message],
         })),
-      clearConversation: () => set({ conversationMessages: [] }),
+      clearConversation: () => set({ conversationMessages: [], styleContext: null }),
+
+      styleContext: null,
+      setStyleContext: (context) => set({ styleContext: context }),
+      pendingRequests: 0,
+      beginRequest: () => set((state) => ({ pendingRequests: state.pendingRequests + 1 })),
+      endRequest: () => set((state) => ({ pendingRequests: Math.max(0, state.pendingRequests - 1) })),
+      aiError: null,
+      setAiError: (error) => set({ aiError: error }),
     }),
     {
       name: ATELIER_STORE_KEY,
@@ -116,6 +158,7 @@ export const useAtelierStore = create<AtelierStore>()(
         activeTab: state.activeTab,
         outfitResults: state.outfitResults,
         conversationMessages: state.conversationMessages,
+        styleContext: state.styleContext,
       }),
     },
   ),

@@ -38,7 +38,7 @@ describe('WardrobeGrid', () => {
   it('renders an accessible list sorted newest first', () => {
     render(<WardrobeGrid />);
     const list = screen.getByRole('list', { name: 'Saved outfit looks' });
-    const titles = within(list).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const titles = within(list).getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(titles).toEqual(['Beta', 'Gamma', 'Alpha']);
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
   });
@@ -74,23 +74,23 @@ describe('WardrobeGrid', () => {
 
   it('clicking the card selects it', () => {
     render(<WardrobeGrid />);
-    fireEvent.click(screen.getByLabelText('Select look: Alpha'));
+    fireEvent.click(screen.getByRole('button', { name: /^Alpha/ }));
     expect(useAtelierStore.getState().selectedOutfitId).toBe('a');
   });
 
   it('Enter and Space on a focused card load it', () => {
     render(<WardrobeGrid />);
-    const card = screen.getByLabelText('Select look: Alpha');
+    const card = screen.getByRole('button', { name: /^Alpha/ });
     expect(card.getAttribute('tabindex')).toBe('0');
     fireEvent.keyDown(card, { key: 'Enter' });
     expect(useAtelierStore.getState().selectedOutfitId).toBe('a');
-    fireEvent.keyDown(screen.getByLabelText('Select look: Gamma'), { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Gamma/ }), { key: ' ' });
     expect(useAtelierStore.getState().selectedOutfitId).toBe('c');
   });
 
   it('Delete key on a card opens the confirmation', () => {
     render(<WardrobeGrid />);
-    fireEvent.keyDown(screen.getByLabelText('Select look: Alpha'), { key: 'Delete' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Alpha/ }), { key: 'Delete' });
     expect(screen.getByRole('alertdialog')).toBeTruthy();
   });
 
@@ -148,7 +148,8 @@ describe('WardrobeGrid', () => {
 
   it('lazy-loads images with skeleton until loaded', () => {
     render(<WardrobeGrid />);
-    const img = screen.getByAltText('Beta');
+    const img = document.querySelectorAll('img[loading="lazy"]')[1] as HTMLImageElement;
+    expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
     expect(screen.getAllByTestId('saved-look-skeleton')).toHaveLength(2);
     fireEvent.load(img);

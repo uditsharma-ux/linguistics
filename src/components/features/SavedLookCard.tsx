@@ -42,7 +42,9 @@ export const SavedLookCard: React.FC<SavedLookCardProps> = ({
       aria-current={selected ? 'true' : undefined}
       className={
         'group relative overflow-hidden rounded-[2px] border bg-white ' +
-        'transition-[opacity,box-shadow,border-color] duration-200 ease-out motion-reduce:transition-none hover:shadow-md ' +
+        'transition-[opacity,transform,box-shadow,border-color] ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:-translate-y-1 hover:shadow-md ' +
+        // 150ms for hover lift; the removal fade stays 200ms to match its delete timer.
+        (removing ? 'duration-200 ' : 'duration-150 ') +
         (selected ? 'border-2 border-burgundy ' : 'border-gray-200 ') +
         (removing ? 'opacity-0' : 'opacity-100')
       }
@@ -50,7 +52,6 @@ export const SavedLookCard: React.FC<SavedLookCardProps> = ({
       <div
         role="button"
         tabIndex={0}
-        aria-label={`Select look: ${outfit.title}`}
         aria-pressed={selected}
         onClick={() => onLoad(outfit.id)}
         onKeyDown={(e) => {
@@ -78,7 +79,7 @@ export const SavedLookCard: React.FC<SavedLookCardProps> = ({
           {thumb && (
             <img
               src={thumb}
-              alt={outfit.title}
+              alt=""
               loading="lazy"
               onLoad={() => setLoaded(true)}
               onError={() => setLoaded(true)}
@@ -87,7 +88,7 @@ export const SavedLookCard: React.FC<SavedLookCardProps> = ({
           )}
         </div>
         <div className="flex h-[60px] flex-col justify-center border-l-[3px] border-burgundy bg-white px-3">
-          <h3 className="m-0 truncate text-[14px] font-semibold text-gray-900">{outfit.title}</h3>
+          <h2 className="m-0 truncate text-[14px] font-semibold text-gray-900">{outfit.title}</h2>
           <p className="m-0 text-[11px] text-gray-600">
             {[saved, `${count} ${count === 1 ? 'item' : 'items'}`].filter(Boolean).join(' · ')}
           </p>

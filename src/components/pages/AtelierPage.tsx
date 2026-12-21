@@ -8,6 +8,7 @@ import { WardrobeGrid } from '../features/WardrobeGrid';
 import { ImageUploadZone } from '../features/ImageUploadZone';
 import { useMediaQuery, MOBILE_QUERY } from '../../hooks/useMediaQuery';
 import { useAtelierStore } from '../../store/atelierStore';
+import { handleImageUpload, handleUserMessage, retryLastAction } from '../../services/stylist';
 
 type CanvasView = 'looks' | 'wardrobe';
 
@@ -42,7 +43,7 @@ const CanvasContent: React.FC = () => {
         ))}
       </div>
       {view === 'looks' ? <OutfitCanvas /> : <WardrobeGrid />}
-      <ImageUploadZone />
+      <ImageUploadZone analyze={null} onUploaded={(image) => void handleImageUpload(image)} />
     </div>
   );
 };
@@ -61,21 +62,22 @@ export const AtelierPage: React.FC = () => {
 
   return (
     <main role="main" data-testid="atelier-page" className="min-h-screen bg-ivory">
+      <h1 className="sr-only">Styling Atelier</h1>
       {isMobile ? (
         <AtelierWorkspaceMobile
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          conversationPanel={<ConversationPanel />}
+          conversationPanel={<ConversationPanel onSend={(c) => void handleUserMessage(c)} onRetry={() => void retryLastAction()} />}
           canvasPanel={
             <div className="flex flex-col gap-md">
               <CanvasContent />
-              <InputComposer />
+              <InputComposer onSend={(c) => void handleUserMessage(c)} />
             </div>
           }
         />
       ) : (
         <AtelierWorkspace>
-          <ConversationPanel />
+          <ConversationPanel onSend={(c) => void handleUserMessage(c)} onRetry={() => void retryLastAction()} />
           <CanvasContent />
         </AtelierWorkspace>
       )}

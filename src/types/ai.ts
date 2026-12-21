@@ -24,6 +24,15 @@ export interface StyleContext {
   summary: string
 }
 
+/** Result of analysing an uploaded outfit photo. */
+export interface ImageAnalysis {
+  garments: { type: string; name: string; color: string; details: string }[]
+  colors: string[]
+  styleInsights: string
+  /** Styling context implied by the image; feeds outfit generation. */
+  context: StyleContext
+}
+
 /** An outfit recommendation, aligned with the store's OutfitResult shape. */
 export type OutfitRecommendation = OutfitResult;
 

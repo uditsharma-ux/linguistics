@@ -1,0 +1,103 @@
+{
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "homepage: hero renders, CTA navigates to /atelier, header returns home",
+      "ok": true
+    },
+    {
+      "name": "homepage: value props + footer CTA present",
+      "ok": true
+    },
+    {
+      "name": "routing: unknown path renders 404 page",
+      "ok": true
+    },
+    {
+      "name": "workspace (mobile): tabs switch by click and arrow keys; active tab survives reload",
+      "ok": true
+    },
+    {
+      "name": "workspace (desktop): 40/60 split shows conversation and canvas together",
+      "ok": true
+    },
+    {
+      "name": "composer: Ctrl+Enter sends a user message into the thread; counter/limit enforced",
+      "ok": true
+    },
+    {
+      "name": "AI (mocked API): message → context → outfit on canvas + assistant reply; sends analyze then outfit",
+      "ok": true
+    },
+    {
+      "name": "AI (mocked API): 429 and 500 show an error banner with Retry that recovers",
+      "ok": true
+    },
+    {
+      "name": "AI (no backend, e.g. static preview): connection failure surfaces a message instead of silence",
+      "ok": true
+    },
+    {
+      "name": "AI (mocked API): image upload triggers analysis; outfit linked to the image",
+      "ok": true
+    },
+    {
+      "name": "image upload: valid PNG previews and can be removed; non-image rejected",
+      "ok": true
+    },
+    {
+      "name": "canvas: seeded looks render; empty state when none",
+      "ok": true
+    },
+    {
+      "name": "wardrobe: grid lists saved looks, select/load, delete w/ confirm, persists across reload",
+      "ok": true
+    },
+    {
+      "name": "mobile screenshots (375px): hero, workspace, canvas, wardrobe",
+      "ok": true
+    },
+    {
+      "name": "responsive 320px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 375px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 768px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 769px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 1024px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 1440px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "responsive 1920px: no horizontal overflow on / and /atelier (seeded)",
+      "ok": true
+    },
+    {
+      "name": "keyboard: Tab reaches header link, CTA, composer, upload zone with visible focus",
+      "ok": true
+    },
+    {
+      "name": "keyboard: upload zone activates with Enter/Space (opens file chooser)",
+      "ok": true
+    },
+    {
+      "name": "performance: CLS < 0.1 on / and /atelier; below-fold & grid images lazy",
+      "ok": true
+    }
+  ]
+}

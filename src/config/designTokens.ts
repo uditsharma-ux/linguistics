@@ -7,7 +7,7 @@ export const colors = {
 
   // Text
   'text-primary': '#111111',
-  'text-secondary': '#666666',
+  'text-secondary': '#4d4d4d',
   'text-tertiary': '#999999',
 
   // Accents
