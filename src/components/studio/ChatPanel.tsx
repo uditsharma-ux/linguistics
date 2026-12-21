@@ -2,27 +2,32 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useStudioStore } from '../../store/studioStore';
 import { sendMessage, regenerate } from '../../services/studio';
 import { SUGGESTED_PROMPTS } from '../../lib/styledna/intent';
+import { markPromptConsumed, wasPromptConsumed } from '../../lib/promptHandoff';
 import { Chip, IconSend, SourceBadge, focusRing } from './primitives';
 
-export const ChatPanel: React.FC<{ initialPrompt?: string; onViewLook?: () => void }> = ({ initialPrompt, onViewLook }) => {
+export const ChatPanel: React.FC<{ initialPrompt?: string; promptKey?: string; onPromptConsumed?: () => void; onViewLook?: () => void }> = ({ initialPrompt, promptKey, onPromptConsumed, onViewLook }) => {
   const messages = useStudioStore((s) => s.messages);
   const pending = useStudioStore((s) => s.pending);
   const aiAvailable = useStudioStore((s) => s.ai.available);
   const clearChat = useStudioStore((s) => s.clearChat);
   const [text, setText] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
-  const sentInitial = useRef(false);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages.length, pending]);
 
   useEffect(() => {
-    if (initialPrompt && !sentInitial.current) {
-      sentInitial.current = true;
-      void sendMessage(initialPrompt);
+    if (!initialPrompt || !promptKey) return;
+    // Once per history entry, across reloads, remounts and back navigation (not just per mount).
+    if (wasPromptConsumed(promptKey)) {
+      onPromptConsumed?.();
+      return;
     }
-  }, [initialPrompt]);
+    markPromptConsumed(promptKey);
+    onPromptConsumed?.();
+    void sendMessage(initialPrompt);
+  }, [initialPrompt, promptKey, onPromptConsumed]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

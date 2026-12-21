@@ -86,8 +86,8 @@ Shopping for an outfit usually means one of two bad options. Search and filter t
 
 All figures are from the final commits.
 
-- Unit and component tests: `npm test` passes **181 of 181** (10 files). `npm run lint` and `npm run build` are clean.
-- Browser journey (Playwright): 27 of 27 on desktop and on mobile against the dev server. A mocked-model run passes 9 of 9.
+- Unit and component tests: `npm test` passes **199 of 199** (12 files). `npm run lint` and `npm run build` are clean.
+- Browser journeys (Playwright, `e2e/`): 27 of 27 on desktop and on mobile against the dev server, a mocked-model run 9 of 9, and a regression journey (`e2e/regression.py`, 16 of 16) covering five reloads, back navigation, explicit garment requirements and saved-look persistence.
 - Deployed preview, checked in a real Chrome session: a 23-step user journey passes. A 12-combination audit from 320px to 1440px found no overflow, broken images or targets under 44px. axe is clean on the homepage and all four studio tabs.
 - Public access: the preview was fetched without credentials (no cookies, no login redirect) and returned 200 on `/`, `/atelier` and `POST /api/styling/status` (`{"ai":false}`).
 
@@ -97,10 +97,24 @@ All figures are from the final commits.
 - The catalogue is 20 sample garments with illustrative prices. Nothing is for sale and there are no real product links.
 - The request parser is keyword-based. It handles the phrasing patterns it was written for, not free-form language.
 - Uploaded clothes are scored on colour only and tagged by hand unless the Claude path is connected.
-- `/api/styling/*` has no rate limiting or spend cap. Add one before ever enabling a paid key.
+- Rate limiting on `/api/styling/*` is a basic in-memory limiter, not a spend cap. See "Security notes" below before ever enabling a paid key.
+- Garment requirements are matched against a 20-piece catalogue. "Black trousers" does not exist in it, so the studio says so and proposes the closest piece instead.
 - No screen-reader testing (VoiceOver, NVDA, JAWS) has been done.
 - `vite preview` has no API route. Use `npm run dev` for the full app locally.
 - `docs/FEATURES.md` and `docs/AI_ARCHITECTURE.md` describe an earlier iteration and are marked as historical.
+
+## Security notes
+
+The API handler (`api/styling/[action].ts`, helpers in `src/server/middleware.ts`) has an in-memory rate limiter on the model-backed actions: **10 requests per minute and 2 in flight per client**, answered with HTTP 429. The `status` action never calls a model and bypasses it. Request bodies are size-checked (images up to about 5 MB).
+
+What it does not do, so do not treat it as protection for a paid key:
+
+- **It is per server instance.** State lives in a `Map` in memory. Vercel runs several instances and recycles them, so counters reset and are not shared. The real limit is looser than 10 per minute.
+- **It is keyed on the `x-forwarded-for` header** (first address), falling back to `unknown`, which makes every anonymous caller share one bucket. Behind Vercel the header is set by the platform, but the limiter itself does not verify it.
+- **It is not a spend cap or authentication.** There are no accounts, quotas per day or budget alerts. Anyone who can reach the URL can call the endpoint up to the limit.
+- It has not been load-tested.
+
+The public preview has **no Anthropic key**, so none of the model-backed actions can spend money: `status` reports `{"ai":false}` and the others return an error. Before enabling a paid key, add a durable, shared limiter (Vercel Firewall rate limiting or a store-backed counter), BotID or authentication, and a provider-side spend limit.
 
 ## Run it
 

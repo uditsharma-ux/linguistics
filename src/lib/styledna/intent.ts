@@ -7,6 +7,7 @@
  * recognise is reported as not understood rather than guessed.
  */
 import { CATALOG } from './catalog';
+import { extractRequirements, type Requirement } from './requirements';
 import { inr, AESTHETIC_LABEL, FIT_LABEL, OCCASION_LABEL, SILHOUETTE_LABEL, TONE_LABEL, joinList } from './format';
 import {
   BUDGET_MAX,
@@ -44,6 +45,8 @@ export interface ParsedRequest {
   edits: EditCommand[];
   understood: Understood[];
   notes: string[];
+  /** Explicit garment + colour asks such as "black trousers". Not general colour preferences. */
+  requirements: Requirement[];
   recognized: boolean;
 }
 
@@ -165,8 +168,14 @@ export function parseRequest(raw: string, current: StyleDNA): ParsedRequest {
     dnaPatch.budgetInr = budget.value;
     understood.push({ label: 'Budget', value: inr(budget.value) });
     if (budget.clamped) notes.push(`I can style between ${inr(BUDGET_MIN)} and ${inr(BUDGET_MAX)}, so I set your budget to ${inr(budget.value)}.`);
-    t = t.replace(/(?:₹|rs\.?|inr)\s*[\d,.]+\s*(?:k|l|lakh|thousand)?|[\d,.]+\s*(?:k|thousand)\b|\b(?:under|below|within|upto|up to|budget(?: of| is)?|max(?:imum)?|at most|around)\s*\d{4,6}\b|\d{4,6}\s*(?:rupees|rs\b|inr)/g, ' ');
+    t = t.replace(/(?:₹|\brs\.?|\binr)\s*[\d,.]*\d[\d,.]*\s*(?:k|l|lakh|thousand)?|[\d,.]+\s*(?:k|thousand)\b|\b(?:under|below|within|upto|up to|budget(?: of| is)?|max(?:imum)?|at most|around)\s*\d{4,6}\b|\d{4,6}\s*(?:rupees|rs\b|inr)/g, ' ');
   }
+
+  /* ---- explicit garment requirements ("black trousers"), kept apart from colour preferences */
+  const ex = extractRequirements(t);
+  const requirements = ex.requirements;
+  t = ex.rest;
+  for (const r of requirements) understood.push({ label: 'Requirement', value: r.phrase });
 
   /* ---- edit commands (matched first, then removed so they are not re-read as preferences) */
   for (const [key, re] of Object.entries(EDIT_PHRASES)) {
@@ -205,6 +214,8 @@ export function parseRequest(raw: string, current: StyleDNA): ParsedRequest {
   }
   if (edits.length) {
     t = t.replace(/\b(swap|change|replace|switch|lock|keep|unlock|add|use|wear|try|remove|drop|skip|ditch)\b/g, ' ');
+    // Words inside a garment name ("Pleated Wide Trousers") are not style preferences ("wide" is not a silhouette request).
+    for (const [re] of NAME_WORDS) t = t.replace(new RegExp(re.source, 'g'), ' ');
   }
 
   /* ---- colours */
@@ -260,7 +271,7 @@ export function parseRequest(raw: string, current: StyleDNA): ParsedRequest {
   for (const e of edits) understood.push({ label: 'Edit', value: describeEdit(e) });
 
   const recognized = understood.length > 0;
-  return { dnaPatch, edits, understood, notes, recognized };
+  return { dnaPatch, edits, understood, notes, requirements, recognized };
 }
 
 export function describeEdit(e: EditCommand): string {

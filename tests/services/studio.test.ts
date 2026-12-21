@@ -217,3 +217,39 @@ describe('AI mode (API mocked; no live model call was made)', () => {
     expect(lastAssistant().source).toBe('rules');
   });
 });
+
+describe('explicit garment requirements', () => {
+  const bottom = () => useStudioStore.getState().activeLook!.items.find((i) => i.garment.slot === 'bottom')!.garment;
+
+  it('does not pass charcoal trousers off as black ones, and offers them for approval', async () => {
+    await sendMessage('Dinner in Delhi, black trousers, under ₹10,000');
+    const reply = lastAssistant();
+    expect(reply.content).toMatch(/do not have black trousers/i);
+    expect(reply.content).toMatch(/closest.*Pleated Wide Trousers in charcoal/i);
+    expect(reply.content).toMatch(/proposal, not as black trousers/i);
+    expect(reply.chips).toContain('Keep the Pleated Wide Trousers');
+    expect(bottom().colorName).toBe('Charcoal');
+    expect(useStudioStore.getState().locks).toEqual([]); // nothing locked until the user approves
+    expect(useStudioStore.getState().dna.palette).toEqual(DEFAULT_DNA.palette); // not a palette rewrite
+    expect(useStudioStore.getState().activeLook!.totalInr).toBeLessThanOrEqual(10000);
+  });
+
+  it('accepting the proposal locks it', async () => {
+    await sendMessage('black trousers for dinner');
+    await sendMessage('Keep the Pleated Wide Trousers');
+    expect(useStudioStore.getState().locks).toContain('g-trousers');
+  });
+
+  it('uses and locks an exact match when one exists', async () => {
+    await sendMessage('Dinner, white shirt, under ₹12,000');
+    expect(lastAssistant().content).toMatch(/using the Poplin Shirt/);
+    expect(useStudioStore.getState().locks).toContain('g-white-shirt');
+    expect(useStudioStore.getState().activeLook!.items.some((i) => i.garment.id === 'g-white-shirt')).toBe(true);
+  });
+
+  it('uses black skirt exactly when asked', async () => {
+    await sendMessage('Dinner, black skirt, under ₹15,000');
+    expect(bottom().id).toBe('g-maxi-skirt');
+    expect(lastAssistant().content).not.toMatch(/do not have/i);
+  });
+});

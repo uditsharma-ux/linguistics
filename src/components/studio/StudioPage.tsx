@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStudioStore } from '../../store/studioStore';
 import { initStudio } from '../../services/studio';
 import { ChatPanel } from './ChatPanel';
@@ -62,7 +62,13 @@ export const StudioPage: React.FC = () => {
   const notice = useStudioStore((s) => s.notice);
   const setNotice = useStudioStore((s) => s.setNotice);
   const location = useLocation();
+  const navigate = useNavigate();
   const prompt = (location.state as { prompt?: string } | null)?.prompt;
+  // Drop the prompt from this history entry once it has been handed to the chat, so a reload
+  // or back/forward navigation can never send it again.
+  const clearPrompt = useCallback(() => {
+    if (prompt) navigate(location.pathname, { replace: true, state: null });
+  }, [prompt, navigate, location.pathname]);
 
   useEffect(() => { void initStudio(); }, []);
 
@@ -84,7 +90,7 @@ export const StudioPage: React.FC = () => {
       >
         <h1 className="sr-only">Styling studio</h1>
         <div className={`${panel('stylist')} h-full min-h-0 lg:border-r border-[#2a2a2a]`}>
-          <ChatPanel initialPrompt={prompt} onViewLook={() => setTab('look')} />
+          <ChatPanel initialPrompt={prompt} promptKey={location.key} onPromptConsumed={clearPrompt} onViewLook={() => setTab('look')} />
         </div>
         <div className={`${panel('look')} h-full min-h-0 overflow-y-auto p-4 lg:p-8`}>
           <LookCanvas />

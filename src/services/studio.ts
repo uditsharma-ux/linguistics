@@ -19,6 +19,7 @@ import {
   type Constraints,
 } from '../lib/styledna/compose';
 import { planEdits } from '../lib/styledna/edits';
+import { findForRequirement } from '../lib/styledna/requirements';
 import { inr, TONE_LABEL } from '../lib/styledna/format';
 import {
   parseRequest,
@@ -225,6 +226,64 @@ function runEdits(parsed: ParsedRequest): void {
   reply('rules', narrateEdit(before, next, parsed.edits), { understood: parsed.understood, chips: FOLLOW_UP_CHIPS });
 }
 
+/**
+ * Explicit asks such as "black trousers". An exact match is used and locked. If there is none,
+ * the user is told so plainly and the closest piece is shown as a proposal to accept or decline.
+ * It is never presented as the thing that was asked for.
+ */
+function presentWithRequirements(parsed: ParsedRequest): void {
+  const st = store();
+  const memory = memoryProfile();
+  const locks = [...st.locks];
+  const temp: string[] = [];
+  const notes: string[] = [];
+  const chips: string[] = [];
+  const best = (cands: Garment[]): { g: Garment; score: number } | null => {
+    let out: { g: Garment; score: number } | null = null;
+    for (const g of cands.slice(0, 8)) {
+      const l = composeLooks({ dna: st.dna, owned: st.owned, locks: [...locks, ...temp, g.id], memory, limit: 1 }).looks[0];
+      if (l && (!out || l.score > out.score)) out = { g, score: l.score };
+    }
+    return out;
+  };
+  for (const r of parsed.requirements) {
+    const { exact, closest } = findForRequirement(r, st.owned);
+    const pick = best(exact);
+    if (pick) {
+      locks.push(pick.g.id);
+      notes.push(`${r.phrase}: using the ${pick.g.name} (${pick.g.colorName.toLowerCase()}). It is locked, so it stays in every look until you unlock it.`);
+      continue;
+    }
+    if (exact.length) {
+      notes.push(`I have ${r.phrase} (${exact[0].name}), but it does not fit your budget with a complete look. Raise the budget or ask for something cheaper elsewhere.`);
+      continue;
+    }
+    // Closest means nearest first, not highest scoring: take the first piece that makes a valid look.
+    const alt = closest.slice(0, 8).map((g) => ({ g })).find(({ g }) => composeLooks({ dna: st.dna, owned: st.owned, locks: [...locks, ...temp, g.id], memory, limit: 1 }).looks.length > 0) ?? null;
+    if (alt) {
+      temp.push(alt.g.id);
+      notes.push(`I do not have ${r.phrase} in this sample catalogue. The closest I have is the ${alt.g.name} in ${alt.g.colorName.toLowerCase()}. I have put it in the look as a proposal, not as ${r.phrase}.`);
+      chips.push(`Keep the ${alt.g.name}`, `Use a different ${SLOT_LABEL[r.slot].toLowerCase()}`);
+    } else {
+      notes.push(`I do not have ${r.phrase} in this sample catalogue, and nothing close fits your budget.`);
+    }
+  }
+  const finalLocks = [...locks, ...temp];
+  const result = composeLooks({ dna: st.dna, owned: st.owned, locks: finalLocks, memory, limit: 3 });
+  const top = result.looks[0];
+  if (locks.length !== st.locks.length) store().setLocks(locks);
+  if (!top) {
+    reply('rules', [...notes, result.empty ? narrateEmpty(result.empty) : 'I could not build a look from that.'].join(' '), { understood: parsed.understood, chips: NOT_UNDERSTOOD_CHIPS });
+    return;
+  }
+  const s2 = store();
+  store().setActiveLook(buildLook(top.items.map((i) => i.garment), { dna: s2.dna, locks: s2.locks, memory }, 'rules'));
+  reply('rules', `${notes.join(' ')} ${narrateNewLook(store().activeLook!, store().dna)}`.trim(), {
+    understood: parsed.understood,
+    chips: [...chips, ...FOLLOW_UP_CHIPS].slice(0, 4),
+  });
+}
+
 /** Handles one chat message end to end. Never throws. */
 export async function sendMessage(raw: string): Promise<void> {
   const text = raw.trim().slice(0, 500);
@@ -239,6 +298,10 @@ export async function sendMessage(raw: string): Promise<void> {
 
     if (parsed.edits.length) {
       runEdits(parsed);
+      return;
+    }
+    if (parsed.requirements.length) {
+      presentWithRequirements(parsed);
       return;
     }
     if (parsed.recognized) {
