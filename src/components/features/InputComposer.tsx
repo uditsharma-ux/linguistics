@@ -70,13 +70,13 @@ export function InputComposer({ onMoodBoard, onStyleQuiz, onSend }: InputCompose
     fontFamily: FONT,
     fontSize: FONT_SIZE,
     lineHeight: LINE_HEIGHT,
-    color: colors.textPrimary,
-    background: colors.white,
-    border: `${focused ? 2 : 1}px solid ${focused ? colors.burgundy : colors.borderDefault}`,
+    color: colors.ivory,
+    background: 'rgba(45, 29, 29, 0.6)',
+    border: `${focused ? 2 : 1}px solid ${focused ? colors.burgundyLight : 'rgba(139, 90, 110, 0.3)'}`,
     borderRadius: 2,
     outline: 'none',
     resize: 'none',
-    boxShadow: focused ? '0 0 0 3px rgba(88, 37, 45, 0.12)' : 'none',
+    boxShadow: focused ? '0 0 0 3px rgba(88, 37, 45, 0.2)' : 'none',
     transition: `border-color ${TRANSITION}, box-shadow ${TRANSITION}`,
   };
 
@@ -105,12 +105,12 @@ export function InputComposer({ onMoodBoard, onStyleQuiz, onSend }: InputCompose
       fontSize: 11,
       fontWeight: 600,
       textTransform: 'uppercase',
-      color: hot ? colors.burgundy : colors.textSecondary,
-      background: 'transparent',
-      border: `1px solid ${hot ? colors.burgundy : colors.borderDefault}`,
+      color: hot ? colors.ivory : colors.burgundyLight,
+      background: hot ? 'rgba(88, 37, 45, 0.15)' : 'transparent',
+      border: `1px solid ${hot ? colors.burgundyLight : 'rgba(139, 90, 110, 0.4)'}`,
       borderRadius: 2,
       cursor: 'pointer',
-      transition: `color ${TRANSITION}, border-color ${TRANSITION}`,
+      transition: `color ${TRANSITION}, border-color ${TRANSITION}, background-color ${TRANSITION}`,
     };
   };
 
@@ -125,8 +125,8 @@ export function InputComposer({ onMoodBoard, onStyleQuiz, onSend }: InputCompose
       style={{
         boxSizing: 'border-box',
         padding: 32,
-        background: colors.ivory,
-        borderTop: `1px solid ${colors.borderLight}`,
+        background: 'rgba(45, 29, 29, 0.4)',
+        borderTop: `1px solid rgba(139, 90, 110, 0.3)`,
       }}
     >
       <div style={{ display: 'flex', gap: 10 }}>
@@ -162,7 +162,7 @@ export function InputComposer({ onMoodBoard, onStyleQuiz, onSend }: InputCompose
           marginTop: 6,
           fontFamily: FONT,
           fontSize: 11,
-          color: colors.textSecondary,
+          color: colors.burgundyLight,
           textAlign: 'right',
         }}
       >

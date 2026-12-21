@@ -26,19 +26,19 @@ export const AtelierWorkspace: React.FC<AtelierWorkspaceProps> = ({ children, cl
   return (
     <div
       data-testid="atelier-workspace"
-      className={`flex flex-row w-full h-[calc(100vh-56px)] lg:h-[calc(100vh-64px)] overflow-hidden bg-ivory ${className}`}
+      className={`flex flex-row w-full h-[calc(100vh-56px)] lg:h-[calc(100vh-64px)] overflow-hidden bg-charcoal ${className}`}
     >
       <section
         aria-label="Stylist conversation"
         data-testid="atelier-conversation-panel"
-        className="w-[40%] shrink-0 min-w-0 h-full overflow-y-auto border-r border-border-light p-md lg:p-lg"
+        className="w-[40%] shrink-0 min-w-0 h-full overflow-y-auto border-r border-burgundy-dark/30 p-md lg:p-lg"
       >
         {conversation}
       </section>
       <section
         aria-label="Look canvas"
         data-testid="atelier-canvas-panel"
-        className="w-[60%] shrink-0 min-w-0 h-full overflow-y-auto bg-white p-md lg:p-xl"
+        className="w-[60%] shrink-0 min-w-0 h-full overflow-y-auto bg-charcoal-medium p-md lg:p-xl"
       >
         {canvas}
       </section>

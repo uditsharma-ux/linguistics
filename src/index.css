@@ -57,9 +57,25 @@ body {
 }
 
 body {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+}
+
+/* Route-specific theming */
+body.route-home {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+}
+
+body.route-atelier {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+}
+
+body.route-default {
   background-color: var(--color-ivory);
   color: var(--color-text-primary);
-  font-family: var(--font-body);
 }
 
 h1,
@@ -96,6 +112,13 @@ blockquote {
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-burgundy) transparent;
+}
+
+/* Input placeholders: visible on dark backgrounds */
+textarea::placeholder,
+input::placeholder {
+  color: rgba(139, 90, 110, 0.6);
+  opacity: 1;
 }
 
 /* Reduced motion: disable animation, transitions and smooth scrolling */

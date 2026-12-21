@@ -45,14 +45,14 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             fontWeight: 600,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: colors.textSecondary,
+            color: colors.burgundyLight,
           }}
         >
           {label}
         </span>
         <time
           dateTime={Number.isNaN(timestamp.getTime()) ? undefined : timestamp.toISOString()}
-          style={{ fontSize: 11, color: colors.textSecondary }}
+          style={{ fontSize: 11, color: colors.burgundyLight }}
         >
           {formatTime(timestamp)}
         </time>
@@ -63,12 +63,12 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           data-testid="context-highlight"
           aria-label="Referenced context"
           style={{
-            background: colors.bgHover,
-            borderLeft: `2px solid ${colors.burgundy}`,
+            background: 'rgba(139, 90, 110, 0.15)',
+            borderLeft: `2px solid ${colors.burgundyLight}`,
             padding: '12px 16px',
             fontSize: 13,
             fontStyle: 'italic',
-            color: colors.textSecondary,
+            color: colors.burgundyLight,
             lineHeight: 1.5,
             textAlign: 'left',
           }}
@@ -85,9 +85,10 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           whiteSpace: 'pre-wrap',
           overflowWrap: 'anywhere',
           textAlign: 'left',
-          color: isUser ? colors.textSecondary : colors.textPrimary,
-          background: isUser ? colors.bgHover : 'transparent',
+          color: isUser ? colors.ivory : colors.ivory,
+          background: isUser ? 'rgba(88, 37, 45, 0.3)' : 'transparent',
           padding: isUser ? '10px 14px' : 0,
+          borderRadius: isUser ? 4 : 0,
         }}
       >
         {message.content}

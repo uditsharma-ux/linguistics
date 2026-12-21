@@ -18,7 +18,7 @@ export const OutfitCanvas: React.FC = () => {
         <p
           role="status"
           data-testid="outfit-canvas-composing"
-          className="m-0 mb-6 text-center text-[14px] text-gray-600"
+          className="m-0 mb-6 text-center text-[14px] text-burgundy-light"
         >
           Composing your look…
         </p>
@@ -28,10 +28,10 @@ export const OutfitCanvas: React.FC = () => {
           data-testid="outfit-canvas-empty"
           className="flex h-full flex-col items-center justify-center gap-6 text-center"
         >
-          <h2 className="m-0 font-serif text-[32px] font-medium text-gray-900">
+          <h2 className="m-0 font-serif text-[32px] font-medium text-ivory">
             Your Styling Canvas
           </h2>
-          <p className="m-0 max-w-[360px] text-[14px] leading-[1.6] text-gray-600">
+          <p className="m-0 max-w-[360px] text-[14px] leading-[1.6] text-burgundy-light">
             Describe an occasion or a mood and your stylist will compose a complete look here.
           </p>
         </div>
@@ -43,7 +43,7 @@ export const OutfitCanvas: React.FC = () => {
                 <p
                   role="status"
                   data-testid="outfit-from-image"
-                  className="m-0 text-[12px] uppercase tracking-[0.08em] text-gray-600"
+                  className="m-0 text-[12px] uppercase tracking-[0.08em] text-burgundy-light"
                 >
                   {IMAGE_OUTFIT_MESSAGE}
                 </p>

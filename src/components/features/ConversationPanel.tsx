@@ -68,7 +68,7 @@ export function ConversationPanel({ isTyping, onSend, onRetry }: ConversationPan
         width: '100%',
         maxWidth: 640,
         margin: '0 auto',
-        background: colors.white,
+        background: colors.charcoal,
         fontFamily: FONT,
       }}
     >
@@ -95,13 +95,13 @@ export function ConversationPanel({ isTyping, onSend, onRetry }: ConversationPan
             style={{
               margin: 'auto',
               textAlign: 'center',
-              color: colors.textSecondary,
+              color: colors.burgundyLight,
               fontSize: 14,
               lineHeight: 1.6,
             }}
           >
-            <p style={{ margin: 0, fontWeight: 600, color: colors.textSecondary }}>Start a Conversation</p>
-            <p style={{ margin: '4px 0 0' }}>Tell your stylist about the moment you're dressing for.</p>
+            <p style={{ margin: 0, fontWeight: 600, color: colors.ivory }}>Start a Conversation</p>
+            <p style={{ margin: '4px 0 0', color: colors.burgundyLight }}>Tell your stylist about the moment you're dressing for.</p>
           </div>
         ) : (
           messages.map((m) => <MessageBubble key={m.id} message={m} />)
@@ -118,9 +118,10 @@ export function ConversationPanel({ isTyping, onSend, onRetry }: ConversationPan
               gap: 12,
               flexWrap: 'wrap',
               padding: '12px 16px',
-              border: `1px solid ${colors.burgundy}`,
+              border: `1px solid ${colors.burgundyLight}`,
               borderRadius: 2,
-              color: colors.textPrimary,
+              backgroundColor: 'rgba(139, 90, 110, 0.1)',
+              color: colors.ivory,
               fontSize: 14,
               lineHeight: 1.5,
             }}
