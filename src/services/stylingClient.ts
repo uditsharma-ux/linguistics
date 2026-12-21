@@ -85,12 +85,35 @@ export async function requestImageAnalysis(imageUrl: string, timeoutMs = CLIENT_
   return field<ImageAnalysis>(await post('image', { imageUrl }, timeoutMs), 'analysis');
 }
 
+export interface OutfitRequestOptions {
+  budgetInr?: number
+  mustInclude?: string[]
+}
+
 export async function requestOutfit(
   context: StyleContext,
   wardrobe: GarmentCard[],
+  options: OutfitRequestOptions = {},
   timeoutMs = CLIENT_TIMEOUT_MS,
 ): Promise<OutfitRecommendation> {
-  const outfit = field<OutfitRecommendation>(await post('outfit', { context, wardrobe }, timeoutMs), 'outfit');
+  const outfit = field<OutfitRecommendation>(
+    await post('outfit', { context, wardrobe, ...options }, timeoutMs),
+    'outfit',
+  );
   // JSON turns Date into string; the store expects a Date.
   return { ...outfit, createdAt: new Date() };
+}
+
+/**
+ * Asks the server whether a model is connected. Any failure (no API on a static
+ * host, network error, non-2xx) means "no AI": the app then runs on the rule
+ * engine alone and says so. Never throws.
+ */
+export async function requestAiStatus(timeoutMs = 4_000): Promise<boolean> {
+  try {
+    const data = await post('status', {}, timeoutMs);
+    return data.ai === true;
+  } catch {
+    return false;
+  }
 }

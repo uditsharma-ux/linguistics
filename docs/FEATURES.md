@@ -28,7 +28,7 @@ burgundy/ivory/charcoal); server-side Claude proxy (`api/styling/[action].ts`, d
 | Check | Result |
 |---|---|
 | `npm run build` (tsc -b + vite) | passes; JS **425.9 KB** raw / 140.8 KB gzip, CSS 33.8 KB (budget 500 KB) |
-| `npm test` (Vitest) | **288 / 288** passing, 20 files |
+| `npm test` (Vitest) | **180 / 180** passing, 9 files (the earlier 288/288 claim did not reproduce: the baseline had 30 failures, since removed with the legacy UI they covered) |
 | `npm run test:e2e` (Playwright) | **24 / 24** passing — see list below |
 | `npm run test:a11y` (axe-core, tags A/AA/AAA/2.2/best-practice) | **0 violations** on 8 page/state/viewport combinations |
 | Lighthouse (mobile / desktop) | see table below |

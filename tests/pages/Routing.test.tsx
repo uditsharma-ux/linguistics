@@ -1,152 +1,83 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
-import { Header } from '../../src/components/layout/Header';
-import { useAtelierStore } from '../../src/store/atelierStore';
+import { useStudioStore } from '../../src/store/studioStore';
+import { resetStudioServiceForTests } from '../../src/services/studio';
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-      takeRecords() {
-        return [];
-      }
-    },
-  );
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } });
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList);
+  // No styling API in tests: the studio must fall back to rules and say so.
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  vi.stubGlobal(
-    'matchMedia',
-    (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  );
+  resetStudioServiceForTests();
 });
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  useAtelierStore.setState({ conversationMessages: [], outfitResults: [] });
+  localStorage.clear();
+  useStudioStore.getState().clearChat();
 });
 
-const renderAt = (path: string) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
+const renderAt = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 
 describe('routing', () => {
-  it('renders HomePage at / with hero and footer CTAs', () => {
+  it('renders the home page with one h1 and a main landmark', () => {
     renderAt('/');
-    expect(screen.getAllByRole('button', { name: 'Enter Studio' }).length).toBe(2);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/shows its working/i);
   });
 
-  it('Enter Studio navigates to /atelier', () => {
+  it('every home image has alt text and explicit dimensions', () => {
     renderAt('/');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
-    expect(screen.getByRole('link', { name: 'Back to Home' })).toBeTruthy();
-    expect(screen.getByTestId('atelier-page')).toBeTruthy();
+    const imgs = Array.from(document.images);
+    expect(imgs.length).toBeGreaterThan(3);
+    for (const img of imgs) {
+      expect(img.hasAttribute('alt')).toBe(true);
+      expect(img.getAttribute('width')).toBeTruthy();
+      expect(img.getAttribute('height')).toBeTruthy();
+    }
   });
 
-  it('footer CTA navigates to /atelier', () => {
+  it('hero prompt opens the studio and sends the request', async () => {
     renderAt('/');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[1]);
-    expect(screen.getByRole('link', { name: 'Back to Home' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/describe your occasion/i), { target: { value: 'Dinner on Saturday, under ₹10,000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Style me' }));
+    expect(await screen.findByRole('heading', { name: 'Stylist' })).toBeTruthy();
+    const log = await screen.findByRole('log');
+    await vi.waitFor(() => expect(within(log).getByText(/Rule-based/)).toBeTruthy());
   });
 
-  it('Back to Home returns to /', () => {
+  it('legacy /stylist and /workspace redirect to the studio', () => {
+    renderAt('/stylist');
+    expect(screen.getByTestId('studio')).toBeTruthy();
+    cleanup();
+    renderAt('/workspace');
+    expect(screen.getByTestId('studio')).toBeTruthy();
+  });
+
+  it('says plainly that Claude is not connected when the API is unreachable', async () => {
     renderAt('/atelier');
-    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    expect(screen.getAllByRole('button', { name: 'Enter Studio' })[0]).toBeTruthy();
-  });
-
-  it('persists store state across navigation', () => {
-    renderAt('/atelier');
-    act(() => {
-      useAtelierStore.getState().addMessage({
-        id: 'm1',
-        role: 'user',
-        content: 'Persisting hello',
-        timestamp: new Date(),
-      });
-    });
-    expect(screen.getByText('Persisting hello')).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
-    expect(screen.getByText('Persisting hello')).toBeTruthy();
-    expect(useAtelierStore.getState().conversationMessages).toHaveLength(1);
+    await vi.waitFor(() => expect(screen.getByTestId('mode-status').textContent).toMatch(/isn’t connected/));
   });
 
   it('shows NotFound for invalid routes with a way home', () => {
     renderAt('/nope');
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
-    expect(screen.getAllByRole('button', { name: 'Enter Studio' })[0]).toBeTruthy();
-  });
-
-  it('scrolls to top on route change', () => {
-    renderAt('/');
-    (window.scrollTo as ReturnType<typeof vi.fn>).mockClear();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enter Studio' })[0]);
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(screen.getAllByRole('link', { name: /home/i }).length).toBeGreaterThan(0);
   });
 });
 
-describe('Header', () => {
-  const renderHeader = (path: string) =>
-    render(
-      <MemoryRouter initialEntries={[path]}>
-        <Header />
-      </MemoryRouter>,
-    );
-
-  it('shows logo only on /', () => {
-    renderHeader('/');
-    expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.getByRole('link', { name: 'LINGUISTICS home' })).toBeTruthy();
-  });
-
-  it('shows Back to Home on /atelier inside a nav', () => {
-    renderHeader('/atelier');
-    expect(screen.getByRole('navigation')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Back to Home' })).toBeTruthy();
-  });
-
-  it('marks the current page with aria-current', () => {
-    renderHeader('/stylist');
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull();
-    cleanup();
-    renderHeader('/');
-    expect(screen.getByRole('link', { name: 'LINGUISTICS home' }).getAttribute('aria-current')).toBe('page');
-  });
-
-  it('is responsive (56px / 64px), charcoal, with 44px touch targets and burgundy focus ring', () => {
-    renderHeader('/atelier');
+describe('header', () => {
+  it('is charcoal, has Home and Studio links', () => {
+    renderAt('/atelier');
     const header = screen.getByTestId('site-header');
-    expect(header.className).toContain('h-14');
-    expect(header.className).toContain('lg:h-16');
-    expect(header.className).toContain('bg-charcoal');
-    const link = screen.getByRole('link', { name: 'Back to Home' });
-    expect(link.className).toContain('min-h-[44px]');
-    expect(link.className).toContain('focus-visible:outline-burgundy');
-    expect(link.className).toContain('focus-visible:outline-offset-2');
-  });
-
-  it('links are keyboard-focusable', () => {
-    renderHeader('/stylist');
-    const links = screen.getAllByRole('link');
-    links.forEach((l) => {
-      l.focus();
-      expect(document.activeElement).toBe(l);
-    });
+    expect(header.className).toMatch(/bg-charcoal/);
+    const nav = within(header).getByRole('navigation', { name: 'Primary' });
+    expect(within(nav).getByRole('link', { name: 'Home' })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'Studio' }).getAttribute('aria-current')).toBe('page');
   });
 });

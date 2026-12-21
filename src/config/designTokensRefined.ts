@@ -105,15 +105,8 @@ export const colors: ColorTokens = {
   bgHover: '#F5F5F5',
 };
 
-const displayFont = ['"Playfair Display"', 'Georgia', 'serif'] as const;
-const bodyFont = [
-  'Inter',
-  'system-ui',
-  '-apple-system',
-  '"Segoe UI"',
-  'Roboto',
-  'sans-serif',
-] as const;
+const displayFont = ['"Playfair Display Variable"', '"Playfair Display"', 'Georgia', 'serif'] as const;
+const bodyFont = ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'] as const;
 
 export const typography: TypographyTokens = {
   fontFamily: {

@@ -23,8 +23,8 @@
   --color-bg-hover: #F5F5F5;
 
   /* Typography */
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --font-body: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-size-min: 11px;
 
   /* Spacing (8px base unit) */

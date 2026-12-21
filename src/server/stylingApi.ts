@@ -12,10 +12,9 @@ import {
 import { toAIServiceError } from '../lib/anthropic/client';
 import { AIServiceError, type AIErrorCode, type StyleContext } from '../types/ai';
 import type { GarmentCard } from '../store/atelierStore';
-import { generateDemoStyleContext, generateDemoOutfitResult } from '../lib/demo/demoOutfits';
 
-export type StylingAction = 'analyze' | 'image' | 'outfit';
-export const STYLING_ACTIONS: readonly StylingAction[] = ['analyze', 'image', 'outfit'];
+export type StylingAction = 'status' | 'analyze' | 'image' | 'outfit';
+export const STYLING_ACTIONS: readonly StylingAction[] = ['status', 'analyze', 'image', 'outfit'];
 
 export interface StylingApiResponse {
   status: number;
@@ -73,33 +72,20 @@ const isApiKeySet = (): boolean => {
   return typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.trim().length > 0;
 };
 
+/** Whether a model is connected. Never calls the model, so it is free and instant. */
+export const isAiConfigured = isApiKeySet;
+
 export async function handleStylingRequest(action: string, body: unknown): Promise<StylingApiResponse> {
   try {
-    const demoMode = !isApiKeySet();
-
     switch (action) {
+      case 'status':
+        return { status: 200, body: { ai: isApiKeySet() } };
       case 'analyze': {
         const message = requireString(body, 'message');
-        const context = demoMode
-          ? generateDemoStyleContext(message)
-          : await analyzeStyleContext(message);
-        return { status: 200, body: { context, demoMode } };
+        return { status: 200, body: { context: await analyzeStyleContext(message) } };
       }
       case 'image': {
         const imageUrl = requireString(body, 'imageUrl');
-        if (demoMode) {
-          return { status: 200, body: {
-            analysis: {
-              garments: [
-                { type: 'Top', name: 'Blazer', color: 'Black', details: 'Professional tailored piece' }
-              ],
-              colors: ['Black', 'White', 'Gray'],
-              styleInsights: 'Professional, minimalist aesthetic.',
-              context: generateDemoStyleContext('professional'),
-            },
-            demoMode: true,
-          }};
-        }
         return { status: 200, body: { analysis: await analyzeOutfitFromImage(imageUrl) } };
       }
       case 'outfit': {
@@ -109,10 +95,10 @@ export async function handleStylingRequest(action: string, body: unknown): Promi
           throw new AIServiceError('invalid_input', 'Outfit request needs a context and a wardrobe.');
         }
         const context = b.context as unknown as StyleContext;
-        const outfit = demoMode
-          ? generateDemoOutfitResult(context)
-          : await generateOutfitRecommendation(context, wardrobe);
-        return { status: 200, body: { outfit, demoMode } };
+        const budgetInr = typeof b.budgetInr === 'number' && Number.isFinite(b.budgetInr) ? b.budgetInr : undefined;
+        const mustInclude = Array.isArray(b.mustInclude) ? b.mustInclude.filter((x): x is string => typeof x === 'string') : undefined;
+        const outfit = await generateOutfitRecommendation(context, wardrobe, undefined, { budgetInr, mustInclude });
+        return { status: 200, body: { outfit } };
       }
       default:
         return { status: 404, body: { error: { code: 'invalid_input', message: 'Unknown action.', retryable: false } } };

@@ -49,6 +49,15 @@ export default async function handler(req: Req, res: Res): Promise<void> {
     return;
   }
 
+  // `status` only reports whether a model is configured. It never calls the model, so it
+  // bypasses the rate limiter that protects the paid endpoints.
+  const requested = Array.isArray(req.query.action) ? req.query.action[0] : req.query.action;
+  if (requested === 'status') {
+    const result = await handleStylingRequest('status', req.body);
+    res.status(result.status).json(result.body);
+    return;
+  }
+
   // Extract client identifier for rate limiting
   const clientId = getClientId(req);
 

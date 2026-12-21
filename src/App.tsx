@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './components/pages/HomePage';
-import { AtelierPage } from './components/pages/AtelierPage';
-import { StylistPage } from './components/pages/StylistPage';
-import { AIWorkspacePage } from './components/pages/AIWorkspacePage';
+import { StudioPage } from './components/studio/StudioPage';
 import { Header } from './components/layout/Header';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 import { PageTransition } from './components/common/PageTransition';
@@ -28,9 +26,9 @@ export default function App() {
       <PageTransition key={pathname}>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/atelier" element={<AtelierPage />} />
-        <Route path="/stylist" element={<StylistPage />} />
-        <Route path="/workspace" element={<AIWorkspacePage />} />
+        <Route path="/atelier" element={<StudioPage />} />
+        <Route path="/stylist" element={<Navigate to="/atelier" replace />} />
+        <Route path="/workspace" element={<Navigate to="/atelier" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </PageTransition>

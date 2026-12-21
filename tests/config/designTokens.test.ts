@@ -119,9 +119,9 @@ describe('designTokens structure', () => {
   });
 
   it('uses Playfair Display for display and Inter for body', () => {
-    expect(typography.fontFamily.display[0]).toBe('"Playfair Display"');
+    expect(typography.fontFamily.display[0]).toBe('"Playfair Display Variable"');
     expect(typography.fontFamily.display).toContain('serif');
-    expect(typography.fontFamily.body[0]).toBe('Inter');
+    expect(typography.fontFamily.body[0]).toBe('"Inter Variable"');
     expect(typography.fontFamily.body).toContain('sans-serif');
   });
 

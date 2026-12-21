@@ -303,10 +303,18 @@ context is the styling context the look suggests (occasion, mood, season, formal
 }
 
 /** Builds an outfit from the given wardrobe, with an editorial rationale. */
+export interface OutfitOptions {
+  /** Hard ceiling for the total of the chosen pieces, in rupees. */
+  budgetInr?: number
+  /** Garment ids that must appear in the outfit (pieces the user locked). */
+  mustInclude?: string[]
+}
+
 export async function generateOutfitRecommendation(
   context: StyleContext,
   wardrobe: GarmentCard[],
   profile?: WardrobeProfile,
+  options: OutfitOptions = {},
 ): Promise<OutfitRecommendation> {
   if (wardrobe.length === 0) {
     throw new AIServiceError('invalid_input', 'Wardrobe must contain at least one garment.');
@@ -319,13 +327,20 @@ Choose 2-6 pieces that work together for the context. For each chosen piece, wri
 category: 2-4 words joined by " · ". title: an evocative 2-3 word name. description: one sentence.
 rationale: 2-3 sentences on why the pieces work together for this occasion and mood.
 If a <wardrobe_profile> is given, it summarises what the client already owns: favour pieces that complement it
-(echo its recurring colours, build on its neutral bases, respect its layering habit) without repeating a look verbatim.`;
+(echo its recurring colours, build on its neutral bases, respect its layering habit) without repeating a look verbatim.
+If <hard_constraints> are given they are rules, not preferences. A complete outfit is either one dress, or one top plus one bottom, plus exactly one pair of shoes;
+add at most one layer and at most one accessory. Prices appear in each piece's specifications; the sum of the chosen pieces must not exceed the budget.
+Every id in must_include must be in the outfit. Base each "why" only on facts present in the piece's type, name and specifications; do not invent fabric or fit details.`;
 
   const ranked = profile ? rankByWardrobe(wardrobe, profile) : wardrobe;
   const wardrobeForPrompt = ranked.map(({ id, type, name, specifications }) => ({ id, type, name, specifications }));
   const profileSummary = profile ? describeWardrobe(profile) : '';
+  const hard: string[] = [];
+  if (options.budgetInr !== undefined) hard.push(`budget_inr: ${Math.round(options.budgetInr)}`);
+  if (options.mustInclude?.length) hard.push(`must_include: ${JSON.stringify(options.mustInclude)}`);
   const user =
     `<style_context>\n${JSON.stringify(context)}\n</style_context>\n` +
+    (hard.length ? `<hard_constraints>\n${hard.join('\n')}\n</hard_constraints>\n` : '') +
     (profileSummary ? `<wardrobe_profile>\n${profileSummary}\n</wardrobe_profile>\n` : '') +
     `<wardrobe>\n${JSON.stringify(wardrobeForPrompt)}\n</wardrobe>`;
 
