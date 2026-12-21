@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 .netlify/
 .vercel
+
+# Environment variables (secrets)
+.env
+.env.*
+!.env.example
