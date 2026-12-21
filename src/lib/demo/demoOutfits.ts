@@ -19,6 +19,16 @@ export const DEMO_OUTFITS: Record<string, OutfitResult> = {
         specifications: 'Black · 100% Wool',
         why: 'Your chosen foundation. Tailored fit ensures polish and comfort for a dinner date.',
         imageUrl: '/images/garment-tailored-trousers-primary.jpg',
+        alternatives: [
+          {
+            id: 'alt-g1-1',
+            type: 'Bottom',
+            name: 'Navy Tailored Trousers',
+            specifications: 'Navy · 100% Wool',
+            why: 'Professional navy maintains sophistication with a subtle color variation.',
+            imageUrl: '/images/garment-tailored-trousers-alt1.jpg',
+          },
+        ],
       },
       {
         id: 'demo-g2',
@@ -27,6 +37,24 @@ export const DEMO_OUTFITS: Record<string, OutfitResult> = {
         specifications: 'Ivory · 100% Silk',
         why: 'Minimal elegance. Ivory creates contrast against black and reads as sophisticated and refined.',
         imageUrl: '/images/garment-silk-blouse-primary.jpg',
+        alternatives: [
+          {
+            id: 'alt-g2-1',
+            type: 'Base Layer',
+            name: 'Cream Linen Shirt',
+            specifications: 'Cream · 100% Linen',
+            why: 'Breathable alternative with natural texture.',
+            imageUrl: '/images/garment-shirt-primary.jpg',
+          },
+          {
+            id: 'alt-g2-2',
+            type: 'Base Layer',
+            name: 'White Cotton Shirt',
+            specifications: 'White · 100% Cotton',
+            why: 'Crisp white for maximum contrast and clarity.',
+            imageUrl: '/images/garment-shirt-alt1.jpg',
+          },
+        ],
       },
       {
         id: 'demo-g3',
@@ -35,6 +63,16 @@ export const DEMO_OUTFITS: Record<string, OutfitResult> = {
         specifications: 'Charcoal · Wool blend',
         why: 'Structured tailoring adds polish without overwhelming the simplicity you requested.',
         imageUrl: '/images/garment-blazer-primary.jpg',
+        alternatives: [
+          {
+            id: 'alt-g3-1',
+            type: 'Layer',
+            name: 'Cardigan',
+            specifications: 'Natural · Wool-cashmere blend',
+            why: 'Softer silhouette for a less formal take.',
+            imageUrl: '/images/garment-cardigan-primary.jpg',
+          },
+        ],
       },
       {
         id: 'demo-g4',
@@ -43,6 +81,16 @@ export const DEMO_OUTFITS: Record<string, OutfitResult> = {
         specifications: 'Black · 100% Leather',
         why: 'Minimal footwear keeps the aesthetic understated. Comfortable for a full evening.',
         imageUrl: '/images/garment-ballet-flats-primary.jpg',
+        alternatives: [
+          {
+            id: 'alt-g4-1',
+            type: 'Footwear',
+            name: 'Heeled Pumps',
+            specifications: 'Black · Leather',
+            why: 'For more formal occasions.',
+            imageUrl: '/images/garment-pumps-primary.jpg',
+          },
+        ],
       },
     ],
     rationale: 'This look honors your black trousers as the anchor while maintaining the sophisticated, minimal aesthetic you requested. The ivory blouse provides textural interest and contrast, while the charcoal blazer adds structure and polish. Ballet flats keep the overall effect refined without formal rigidity—appropriate for Delhi\'s climate and a dinner date that values ease.',

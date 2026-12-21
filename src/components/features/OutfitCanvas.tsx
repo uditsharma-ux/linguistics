@@ -9,6 +9,43 @@ export const OutfitCanvas: React.FC = () => {
   const composing = useAtelierStore((s) => s.pendingRequests > 0);
   const setSelectedOutfitId = useAtelierStore((s) => s.setSelectedOutfitId);
 
+  const handleSwapGarment = (outfitId: string, newGarmentId: string) => {
+    // Find the outfit and replace the garment with the selected alternative
+    const outfit = outfitResults.find((o) => o.id === outfitId);
+    if (!outfit) return;
+
+    // Find which garment is being replaced by looking for a garment with this id or an alternative with this id
+    const targetGarmentIndex = outfit.garments.findIndex(
+      (g) => g.id === newGarmentId || g.alternatives?.some((alt) => alt.id === newGarmentId)
+    );
+
+    if (targetGarmentIndex === -1) return;
+
+    // If the new ID is an alternative, find and use it
+    const currentGarment = outfit.garments[targetGarmentIndex];
+    const newGarment =
+      currentGarment.alternatives?.find((alt) => alt.id === newGarmentId) ||
+      outfit.garments.find((g) => g.id === newGarmentId);
+
+    if (!newGarment) return;
+
+    // Replace the garment in the outfit
+    const updatedGarments = [...outfit.garments];
+    updatedGarments[targetGarmentIndex] = {
+      ...newGarment,
+      alternatives: undefined, // Don't carry over old alternatives
+    };
+
+    // Create updated outfit and add it
+    const updatedOutfit: typeof outfit = {
+      ...outfit,
+      garments: updatedGarments,
+    };
+
+    useAtelierStore.getState().addOutfitResult(updatedOutfit);
+    useAtelierStore.getState().setSelectedOutfitId(updatedOutfit.id);
+  };
+
   return (
     <div
       data-testid="outfit-canvas"
@@ -48,7 +85,11 @@ export const OutfitCanvas: React.FC = () => {
                   {IMAGE_OUTFIT_MESSAGE}
                 </p>
               )}
-              <OutfitResult outfit={outfit} onSave={(o) => setSelectedOutfitId(o.id)} />
+              <OutfitResult
+                outfit={outfit}
+                onSave={(o) => setSelectedOutfitId(o.id)}
+                onSwap={(garmentId) => handleSwapGarment(outfit.id, garmentId)}
+              />
             </div>
           ))}
         </div>

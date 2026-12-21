@@ -157,6 +157,25 @@ export function ConversationPanel({ isTyping, onSend, onRetry }: ConversationPan
       <div style={{ flexShrink: 0 }}>
         <InputComposer onSend={onSend} />
       </div>
+
+      {/* Demo mode indicator */}
+      <div
+        data-testid="demo-mode-indicator"
+        style={{
+          flexShrink: 0,
+          padding: '12px 32px',
+          backgroundColor: colors.ivory,
+          borderTop: `1px solid ${colors.burgundyLight}`,
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: colors.burgundyLight,
+          textAlign: 'center',
+        }}
+      >
+        🤖 DEMO MODE • AI responses are simulated. Set ANTHROPIC_API_KEY for real recommendations.
+      </div>
     </section>
   );
 }
