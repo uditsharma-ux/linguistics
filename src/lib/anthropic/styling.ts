@@ -15,13 +15,13 @@ import {
   type RecommendationExplanation,
   type Season,
   type StyleContext,
-} from '../../types/ai';
+} from '../../types/ai.js';
 import {
   describeWardrobe,
   rankByWardrobe,
   type WardrobeProfile,
-} from '../recommendation/personalization';
-import { DEFAULT_MODEL, getAnthropicClient, toAIServiceError } from './client';
+} from '../recommendation/personalization.js';
+import { DEFAULT_MODEL, getAnthropicClient, toAIServiceError } from './client.js';
 
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 const MAX_INPUT_CHARS = 8_000;

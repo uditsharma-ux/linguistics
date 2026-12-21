@@ -4,14 +4,14 @@
  * - Enforces rate limiting, request validation, and authentication
  * - Never exposes API key to client
  */
-import { handleStylingRequest } from '../../src/server/stylingApi';
+import { handleStylingRequest } from '../../src/server/stylingApi.js';
 import {
   checkRateLimit,
   releaseRateLimit,
   validateRequestSize,
   getClientId,
   RateLimitConfig
-} from '../../src/server/middleware';
+} from '../../src/server/middleware.js';
 
 interface Req {
   method?: string;

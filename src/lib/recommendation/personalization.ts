@@ -3,7 +3,7 @@
  * it to (a) re-rank candidate garments and (b) brief the AI stylist.
  */
 import type { GarmentCard } from '../../store/atelierStore';
-import { parseColor } from '../../store/wardrobeStore';
+import { parseColor } from '../../store/wardrobeStore.js';
 import type { OutfitHistoryEntry, SavedGarment } from '../../store/wardrobeStore';
 
 export const NEUTRAL_COLORS: ReadonlySet<string> = new Set([

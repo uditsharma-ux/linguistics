@@ -7,7 +7,7 @@
  * rename it to a VITE_-prefixed variable — Vite would inline it into client JS.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { AIServiceError } from '../../types/ai';
+import { AIServiceError } from '../../types/ai.js';
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
 

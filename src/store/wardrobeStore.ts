@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { createWardrobeStorage } from '../lib/wardrobe/persistence';
+import { createWardrobeStorage } from '../lib/wardrobe/persistence.js';
 import type { GarmentCard, OutfitResult } from './atelierStore';
 
 /** A garment the user has saved (via any outfit), deduplicated by id. */

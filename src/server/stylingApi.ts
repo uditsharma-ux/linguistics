@@ -8,9 +8,9 @@ import {
   analyzeOutfitFromImage,
   analyzeStyleContext,
   generateOutfitRecommendation,
-} from '../lib/anthropic/styling';
-import { toAIServiceError } from '../lib/anthropic/client';
-import { AIServiceError, type AIErrorCode, type StyleContext } from '../types/ai';
+} from '../lib/anthropic/styling.js';
+import { toAIServiceError } from '../lib/anthropic/client.js';
+import { AIServiceError, type AIErrorCode, type StyleContext } from '../types/ai.js';
 import type { GarmentCard } from '../store/atelierStore';
 
 export type StylingAction = 'status' | 'analyze' | 'image' | 'outfit';
