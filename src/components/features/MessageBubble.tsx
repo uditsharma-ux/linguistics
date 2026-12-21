@@ -52,7 +52,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         </span>
         <time
           dateTime={Number.isNaN(timestamp.getTime()) ? undefined : timestamp.toISOString()}
-          style={{ fontSize: 11, color: colors.textTertiary }}
+          style={{ fontSize: 11, color: colors.textSecondary }}
         >
           {formatTime(timestamp)}
         </time>

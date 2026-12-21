@@ -89,7 +89,7 @@ export function ConversationPanel({ isTyping }: ConversationPanelProps = {}) {
             style={{
               margin: 'auto',
               textAlign: 'center',
-              color: colors.textTertiary,
+              color: colors.textSecondary,
               fontSize: 14,
               lineHeight: 1.6,
             }}
@@ -104,7 +104,7 @@ export function ConversationPanel({ isTyping }: ConversationPanelProps = {}) {
         <div ref={endRef} aria-hidden="true" />
       </div>
 
-      <div style={{ borderTop: `1px solid ${colors.borderLight}`, padding: 32, flexShrink: 0 }}>
+      <div style={{ flexShrink: 0 }}>
         <InputComposer />
       </div>
     </section>
