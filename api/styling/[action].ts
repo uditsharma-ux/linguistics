@@ -71,7 +71,7 @@ export default async function handler(req: Req, res: Res): Promise<void> {
         retryable: true
       }
     });
-    releaseRateLimit(clientId);
+    // Rejected: this request never acquired a slot, so there is nothing to release.
     return;
   }
 
@@ -86,8 +86,7 @@ export default async function handler(req: Req, res: Res): Promise<void> {
           retryable: false
         }
       });
-      releaseRateLimit(clientId);
-      return;
+      return; // the finally block releases the slot
     }
 
     // Extract and validate action
@@ -100,8 +99,7 @@ export default async function handler(req: Req, res: Res): Promise<void> {
           retryable: false
         }
       });
-      releaseRateLimit(clientId);
-      return;
+      return; // the finally block releases the slot
     }
 
     // Handle the styling request

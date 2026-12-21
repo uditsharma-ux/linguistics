@@ -38,11 +38,11 @@ export function checkRateLimit(clientId: string, config: RateLimitConfig = DEFAU
   const now = Date.now();
   const metrics = metricsStore.get(clientId) || { count: 0, resetTime: now + config.windowMs, concurrent: 0 };
 
-  // Reset window if expired
+  // Reset the request-count window if expired. `concurrent` tracks requests that are still
+  // running, so it must survive a window reset or in-flight requests would stop being counted.
   if (now >= metrics.resetTime) {
     metrics.count = 0;
     metrics.resetTime = now + config.windowMs;
-    metrics.concurrent = 0;
   }
 
   // Check request limit
@@ -65,7 +65,8 @@ export function checkRateLimit(clientId: string, config: RateLimitConfig = DEFAU
 }
 
 /**
- * Decrement concurrent request counter when request completes.
+ * Decrement the concurrent request counter when an ACCEPTED request completes.
+ * Call it exactly once per request for which checkRateLimit returned null, and never for a rejected one.
  */
 export function releaseRateLimit(clientId: string): void {
   const metrics = metricsStore.get(clientId);

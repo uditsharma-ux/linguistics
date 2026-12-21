@@ -86,7 +86,7 @@ Shopping for an outfit usually means one of two bad options. Search and filter t
 
 All figures are from the final commits.
 
-- Unit and component tests: `npm test` passes **200 of 200** (12 files). `npm run lint` and `npm run build` are clean.
+- Unit and component tests: `npm test` passes **205 of 205** (13 files). `npm run lint` and `npm run build` are clean.
 - Browser journeys (Playwright, `e2e/`): 27 of 27 on desktop and on mobile against the dev server, a mocked-model run 9 of 9, and a regression journey (`e2e/regression.py`, 16 of 16) covering five reloads, back navigation, explicit garment requirements and saved-look persistence.
 - Deployed preview, checked in a real Chrome session: a 23-step user journey passes. A 12-combination audit from 320px to 1440px found no overflow, broken images or targets under 44px. axe is clean on the homepage and all four studio tabs.
 - Public access: the preview was fetched without credentials (no cookies, no login redirect) and returned 200 on `/`, `/atelier` and `POST /api/styling/status` (`{"ai":false}`).
