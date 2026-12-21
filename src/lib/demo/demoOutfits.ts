@@ -509,16 +509,7 @@ function getFootwearGarment(formality: string, mood: string): GarmentCard {
 }
 
 export function generateDemoOutfitResult(context: StyleContext): OutfitResult {
-  // Try hardcoded outfits first if occasion is very specific
-  if (context.occasion?.toLowerCase().includes('dinner')) {
-    return DEMO_OUTFITS.evening;
-  } else if (context.occasion?.toLowerCase().includes('work') || context.occasion?.toLowerCase().includes('meeting')) {
-    return DEMO_OUTFITS.meeting;
-  } else if (context.occasion?.toLowerCase().includes('weekend') && !context.mood?.includes('formal')) {
-    return DEMO_OUTFITS.weekend;
-  }
-
-  // Otherwise, dynamically compose an outfit from components
+  // Always use dynamic composition instead of hardcoded outfits
   const bottom = getBottomGarment(context.formality as string, context.constraints || []);
   const top = getTopGarment(context.formality as string, context.mood || '');
   const layer = getLayerGarment(context.formality as string);
