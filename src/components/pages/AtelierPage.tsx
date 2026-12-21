@@ -4,7 +4,7 @@ import { AtelierWorkspaceMobile } from '../layout/AtelierWorkspaceMobile';
 import { ConversationPanel } from '../features/ConversationPanel';
 import { InputComposer } from '../features/InputComposer';
 import { OutfitCanvas } from '../features/OutfitCanvas';
-import { WardrobeGrid } from '../features/WardrobeGrid';
+import { WardrobeManagement } from '../features/WardrobeManagement';
 import { ImageUploadZone } from '../features/ImageUploadZone';
 import { useMediaQuery, MOBILE_QUERY } from '../../hooks/useMediaQuery';
 import { useAtelierStore } from '../../store/atelierStore';
@@ -43,7 +43,7 @@ const CanvasContent: React.FC = () => {
           </button>
         ))}
       </div>
-      {view === 'looks' ? <OutfitCanvas /> : <WardrobeGrid />}
+      {view === 'looks' ? <OutfitCanvas /> : <WardrobeManagement />}
       <ImageUploadZone analyze={null} onUploaded={(image) => void handleImageUpload(image)} />
     </div>
   );

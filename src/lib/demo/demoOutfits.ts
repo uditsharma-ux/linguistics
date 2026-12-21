@@ -1,9 +1,48 @@
 /**
- * Demo outfit data for testing without an API key.
- * Returns realistic outfit recommendations based on input keywords.
+ * Context-sensitive demo outfit engine that generates recommendations
+ * based on actual user input, not hardcoded occasions or locations.
  */
 import type { OutfitResult } from '../../store/atelierStore';
 import type { StyleContext } from '../../types/ai';
+
+/** Extract constraints from user input */
+function extractConstraints(input: string): string[] {
+  const constraints: string[] = [];
+  const lowerInput = input.toLowerCase();
+
+  // Garment constraints
+  if (lowerInput.includes('black trousers')) constraints.push('Black trousers as base');
+  if (lowerInput.includes('white shirt')) constraints.push('White shirt');
+  if (lowerInput.includes('blue')) constraints.push('Blue as primary color');
+  if (lowerInput.includes('pattern') || lowerInput.includes('print')) constraints.push('Printed or patterned piece');
+  if (lowerInput.includes('neutral')) constraints.push('Neutral palette');
+
+  return constraints;
+}
+
+/** Determine formality from context clues */
+function inferFormality(input: string): string {
+  const lowerInput = input.toLowerCase();
+  if (lowerInput.includes('casual') || lowerInput.includes('weekend') || lowerInput.includes('brunch')) return 'casual';
+  if (lowerInput.includes('work') || lowerInput.includes('office') || lowerInput.includes('meeting')) return 'business';
+  if (lowerInput.includes('formal') || lowerInput.includes('black-tie') || lowerInput.includes('gala')) return 'black-tie';
+  if (lowerInput.includes('date') || lowerInput.includes('evening') || lowerInput.includes('dinner')) return 'formal';
+  return 'smart-casual';
+}
+
+/** Determine mood/vibe */
+function inferMood(input: string): string {
+  const lowerInput = input.toLowerCase();
+  if (lowerInput.includes('minimal') || lowerInput.includes('simple') || lowerInput.includes('clean')) return 'Minimal';
+  if (lowerInput.includes('bold') || lowerInput.includes('statement') || lowerInput.includes('eye-catching')) return 'Bold';
+  if (lowerInput.includes('vintage') || lowerInput.includes('retro')) return 'Vintage';
+  if (lowerInput.includes('bohemian') || lowerInput.includes('boho')) return 'Bohemian';
+  if (lowerInput.includes('professional') || lowerInput.includes('corporate')) return 'Professional';
+  if (lowerInput.includes('romantic') || lowerInput.includes('feminine')) return 'Romantic';
+  if (lowerInput.includes('edgy') || lowerInput.includes('rock')) return 'Edgy';
+  if (lowerInput.includes('sophisticated') || lowerInput.includes('elegant')) return 'Sophisticated';
+  return 'Refined';
+}
 
 export const DEMO_OUTFITS: Record<string, OutfitResult> = {
   evening: {
@@ -166,26 +205,49 @@ export const DEMO_OUTFITS: Record<string, OutfitResult> = {
 };
 
 export function generateDemoStyleContext(message: string): StyleContext {
-  const lower = message.toLowerCase();
+  const constraints = extractConstraints(message);
+  const mood = inferMood(message);
+  const formality = inferFormality(message);
+
+  // Extract color mentions
+  const colorPreferences: string[] = [];
+  const lowerMsg = message.toLowerCase();
+  if (lowerMsg.includes('black')) colorPreferences.push('Black');
+  if (lowerMsg.includes('white') || lowerMsg.includes('cream') || lowerMsg.includes('ivory')) colorPreferences.push('White');
+  if (lowerMsg.includes('blue')) colorPreferences.push('Blue');
+  if (lowerMsg.includes('neutral') || lowerMsg.includes('grey') || lowerMsg.includes('gray')) colorPreferences.push('Neutral');
+  if (lowerMsg.includes('bold') || lowerMsg.includes('color')) colorPreferences.push('Accent colors');
+
+  // Default to neutral if nothing specified
+  if (colorPreferences.length === 0) {
+    colorPreferences.push('Neutral');
+  }
+
+  // Infer occasion from keywords
+  let occasion = 'General styling';
+  if (lowerMsg.includes('dinner') || lowerMsg.includes('date')) occasion = 'Dinner';
+  else if (lowerMsg.includes('work') || lowerMsg.includes('office') || lowerMsg.includes('meeting')) occasion = 'Work';
+  else if (lowerMsg.includes('weekend') || lowerMsg.includes('casual') || lowerMsg.includes('brunch')) occasion = 'Weekend';
+  else if (lowerMsg.includes('party') || lowerMsg.includes('event')) occasion = 'Evening event';
+  else if (lowerMsg.includes('travel')) occasion = 'Travel';
+  else if (lowerMsg.includes('sport') || lowerMsg.includes('gym')) occasion = 'Active';
+
+  // Build summary
+  const summaryParts = [occasion, mood];
+  if (constraints.length > 0) {
+    summaryParts.push(constraints[0].split(' ')[0]); // Take first word of constraint
+  }
+  const summary = summaryParts.join(' · ');
 
   return {
-    occasion: lower.includes('dinner') ? 'Dinner date'
-             : lower.includes('work') || lower.includes('meeting') ? 'Work meeting'
-             : lower.includes('weekend') ? 'Weekend brunch'
-             : lower.includes('event') || lower.includes('evening') ? 'Evening event'
-             : 'Casual styling',
-    mood: lower.includes('elegant') || lower.includes('sophisticated') ? 'Sophisticated'
-         : lower.includes('casual') ? 'Relaxed'
-         : lower.includes('professional') ? 'Professional'
-         : 'Refined',
+    occasion,
+    mood,
     bodyType: null,
-    season: lower.includes('delhi') ? 'summer' : 'any',
-    formality: lower.includes('dinner') || lower.includes('evening') ? 'formal'
-              : lower.includes('work') || lower.includes('meeting') ? 'business'
-              : 'smart-casual',
-    colorPreferences: ['Neutral', 'Black', 'Ivory'],
-    constraints: lower.includes('black') ? ['Black trousers as base'] : [],
-    summary: 'Evening · Sophisticated · Minimal',
+    season: 'any', // Don't assume based on location
+    formality: formality as any,
+    colorPreferences,
+    constraints,
+    summary,
   };
 }
 
