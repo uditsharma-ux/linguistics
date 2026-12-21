@@ -12,6 +12,7 @@ import {
 import { toAIServiceError } from '../lib/anthropic/client';
 import { AIServiceError, type AIErrorCode, type StyleContext } from '../types/ai';
 import type { GarmentCard } from '../store/atelierStore';
+import { generateDemoStyleContext, generateDemoOutfitResult } from '../lib/demo/demoOutfits';
 
 export type StylingAction = 'analyze' | 'image' | 'outfit';
 export const STYLING_ACTIONS: readonly StylingAction[] = ['analyze', 'image', 'outfit'];
@@ -68,21 +69,50 @@ function requireString(body: unknown, key: string): string {
   return value;
 }
 
+const isApiKeySet = (): boolean => {
+  return typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.trim().length > 0;
+};
+
 export async function handleStylingRequest(action: string, body: unknown): Promise<StylingApiResponse> {
   try {
+    const demoMode = !isApiKeySet();
+
     switch (action) {
-      case 'analyze':
-        return { status: 200, body: { context: await analyzeStyleContext(requireString(body, 'message')) } };
-      case 'image':
-        return { status: 200, body: { analysis: await analyzeOutfitFromImage(requireString(body, 'imageUrl')) } };
+      case 'analyze': {
+        const message = requireString(body, 'message');
+        const context = demoMode
+          ? generateDemoStyleContext(message)
+          : await analyzeStyleContext(message);
+        return { status: 200, body: { context, demoMode } };
+      }
+      case 'image': {
+        const imageUrl = requireString(body, 'imageUrl');
+        if (demoMode) {
+          return { status: 200, body: {
+            analysis: {
+              garments: [
+                { type: 'Top', name: 'Blazer', color: 'Black', details: 'Professional tailored piece' }
+              ],
+              colors: ['Black', 'White', 'Gray'],
+              styleInsights: 'Professional, minimalist aesthetic.',
+              context: generateDemoStyleContext('professional'),
+            },
+            demoMode: true,
+          }};
+        }
+        return { status: 200, body: { analysis: await analyzeOutfitFromImage(imageUrl) } };
+      }
       case 'outfit': {
         const b = isRecord(body) ? body : {};
         const wardrobe = b.wardrobe;
         if (!isRecord(b.context) || !Array.isArray(wardrobe) || !wardrobe.every(isGarment)) {
           throw new AIServiceError('invalid_input', 'Outfit request needs a context and a wardrobe.');
         }
-        const outfit = await generateOutfitRecommendation(b.context as unknown as StyleContext, wardrobe);
-        return { status: 200, body: { outfit } };
+        const context = b.context as unknown as StyleContext;
+        const outfit = demoMode
+          ? generateDemoOutfitResult(context)
+          : await generateOutfitRecommendation(context, wardrobe);
+        return { status: 200, body: { outfit, demoMode } };
       }
       default:
         return { status: 404, body: { error: { code: 'invalid_input', message: 'Unknown action.', retryable: false } } };

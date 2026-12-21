@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AtelierWorkspace } from '../layout/AtelierWorkspace';
 import { AtelierWorkspaceMobile } from '../layout/AtelierWorkspaceMobile';
 import { ConversationPanel } from '../features/ConversationPanel';
@@ -8,6 +8,7 @@ import { WardrobeGrid } from '../features/WardrobeGrid';
 import { ImageUploadZone } from '../features/ImageUploadZone';
 import { useMediaQuery, MOBILE_QUERY } from '../../hooks/useMediaQuery';
 import { useAtelierStore } from '../../store/atelierStore';
+import { useStylingStore } from '../../store/stylingStore';
 import { handleImageUpload, handleUserMessage, retryLastAction } from '../../services/stylist';
 
 type CanvasView = 'looks' | 'wardrobe';
@@ -59,6 +60,50 @@ export const AtelierPage: React.FC = () => {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const activeTab = useAtelierStore((s) => s.activeTab);
   const setActiveTab = useAtelierStore((s) => s.setActiveTab);
+
+  const { uploadedImage: heroImage, occasion, currentPrompt } = useStylingStore();
+  const { uploadedImages, addImage } = useAtelierStore();
+
+  // Initialize conversation from hero context
+  useEffect(() => {
+    const initializeFromHero = async () => {
+      // Only initialize once (when no messages yet)
+      const atelierState = useAtelierStore.getState();
+      if (atelierState.conversationMessages.length > 0) return;
+
+      // Build the initial message from hero context
+      let initialMessage = '';
+      if (currentPrompt) {
+        initialMessage = currentPrompt;
+      } else if (occasion && occasion !== 'What are you dressing for today?') {
+        initialMessage = `I'm dressing for: ${occasion}`;
+      }
+
+      // If hero provided an image, add it first
+      if (heroImage) {
+        const imageId = `img-${Date.now()}`;
+        const uploadedImage = {
+          id: imageId,
+          name: 'Uploaded from hero',
+          url: heroImage,
+          status: 'uploaded' as const,
+          timestamp: new Date(),
+        };
+        addImage(uploadedImage);
+        await handleImageUpload(uploadedImage);
+        return; // handleImageUpload will trigger the conversation
+      }
+
+      // Then send the initial message if one exists
+      if (initialMessage) {
+        await handleUserMessage(initialMessage);
+      }
+    };
+
+    // Small delay to ensure state is hydrated
+    const timeoutId = setTimeout(initializeFromHero, 50);
+    return () => clearTimeout(timeoutId);
+  }, [currentPrompt, occasion, heroImage, uploadedImages.length]);
 
   return (
     <main role="main" data-testid="atelier-page" className="min-h-screen bg-ivory">
