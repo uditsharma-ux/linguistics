@@ -32,6 +32,14 @@ export interface ConversationMessage {
   timestamp: Date
 }
 
+export interface UploadedImage {
+  id: string
+  name: string
+  url: string // base64 data URL (Phase 4 swaps in a file-service URL)
+  status: 'uploaded'
+  timestamp: Date
+}
+
 export interface AtelierStore {
   // Tab State
   activeTab: AtelierTab
@@ -40,8 +48,14 @@ export interface AtelierStore {
   // Outfit Results
   outfitResults: OutfitResult[]
   addOutfitResult: (outfit: OutfitResult) => void
+  deleteOutfit: (id: string) => void
   selectedOutfitId: string | null
   setSelectedOutfitId: (id: string | null) => void
+
+  // Uploaded reference images (session-only: base64 would blow the localStorage quota)
+  uploadedImages: UploadedImage[]
+  addImage: (image: UploadedImage) => void
+  removeImage: (imageId: string) => void
 
   // Conversation
   conversationMessages: ConversationMessage[]
@@ -72,8 +86,21 @@ export const useAtelierStore = create<AtelierStore>()(
       outfitResults: [],
       addOutfitResult: (outfit) =>
         set((state) => ({ outfitResults: [...state.outfitResults, outfit] })),
+      deleteOutfit: (id) =>
+        set((state) => ({
+          outfitResults: state.outfitResults.filter((o) => o.id !== id),
+          selectedOutfitId: state.selectedOutfitId === id ? null : state.selectedOutfitId,
+        })),
       selectedOutfitId: null,
       setSelectedOutfitId: (id) => set({ selectedOutfitId: id }),
+
+      uploadedImages: [],
+      addImage: (image) =>
+        set((state) => ({ uploadedImages: [...state.uploadedImages, image] })),
+      removeImage: (imageId) =>
+        set((state) => ({
+          uploadedImages: state.uploadedImages.filter((i) => i.id !== imageId),
+        })),
 
       conversationMessages: [],
       addMessage: (message) =>
