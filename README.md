@@ -1,175 +1,129 @@
 # LINGUISTICS
 
-**An intelligent personal fashion stylist web application powered by AI.**
+An AI-first personal fashion stylist, designed as a product case study. You describe an occasion, a budget in rupees and the colours you like. LINGUISTICS builds a complete outfit, shows why each piece was chosen, and lets you change it piece by piece.
 
-LINGUISTICS is a luxury, editorial-quality web platform that helps users discover outfits, understand their personal style, and receive personalized fashion recommendations through conversational AI. Designed with high-end fashion sensibilities and modern web technology, it combines sophisticated UI/UX with intelligent styling assistance.
+**Live preview (public, no sign-in):** https://linguistics-git-design-cinematic-ai-stylist-linguistic4.vercel.app
+**Author:** Udit Kumar Sharma, UI/UX and AI product designer, New Delhi.
 
-## Overview
+| Desktop, home | Desktop, studio |
+|---|---|
+| ![Home at 1440px](docs/screenshots/desktop-1440-home.jpg) | ![Studio at 1440px](docs/screenshots/desktop-1440-studio.jpg) |
 
-This is a **Phase 1 implementation** featuring:
+| Mobile, home | Mobile, stylist | Mobile, look | Mobile, Style DNA |
+|---|---|---|---|
+| ![Home at 390px](docs/screenshots/mobile-390-home.jpg) | ![Stylist chat at 390px](docs/screenshots/mobile-390-studio-chat.jpg) | ![Look at 390px](docs/screenshots/mobile-390-studio-look.jpg) | ![Style DNA at 390px](docs/screenshots/mobile-390-style-dna.jpg) |
 
-- **AI Stylist Chat Interface** — Conversational styling recommendations with intelligent prompt handling
-- **Editorial Design System** — Luxury aesthetic with Playfair Display serif headlines and custom color palette (warm ivory, deep burgundy)
-- **Reusable Component Library** — Fully typed React components (Button, Input, Badge, Loading, Card)
-- **State Management** — Zustand for scalable conversation and styling state
-- **Responsive Design** — Mobile-first approach optimized for all devices
-- **Sophisticated Animations** — Framer Motion staggered reveals and microinteractions
-- **Production Ready** — Full TypeScript, optimized build, zero warnings
+Screenshots were taken from the deployed build.
 
-## Tech Stack
+## Is this real AI? Read this first
 
-- **React 18** — Modern UI library with hooks
-- **TypeScript** — Full type safety
-- **Tailwind CSS** — Design system with custom tokens
-- **Zustand** — Lightweight state management
-- **Framer Motion** — Smooth animations and interactions
-- **Vite** — Lightning-fast build and dev server
-- **React Router** — Page navigation
+The public demo is an **interactive demo driven by a rule-based engine, not an AI model**. The interface says so (an "Interactive demo" indicator plus a "How it works" note), and every look and chat message is labelled with its source: **Rule-based**, **Claude-assisted** or **Yours**.
 
-## Getting Started
+An optional Claude path exists in the code. It runs only on the server and only when an `ANTHROPIC_API_KEY` is configured. **No key is configured on the preview, so Claude is never called there.** The Claude path has been tested only against a mocked model, never against the live API.
 
-### Prerequisites
-- Node.js 18+
-- npm or yarn
+## Product problem
 
-### Installation
+Shopping for an outfit usually means one of two bad options. Search and filter tools return thousands of items and leave the assembling to you. Generic chatbots describe an outfit in prose, ignore your budget, and give you nothing to adjust. People who want help dressing for a specific occasion need three things together:
+
+1. A complete, valid outfit (not a list of items).
+2. A reason for each choice they can inspect.
+3. Control, so that changing one piece doesn't throw away everything else.
+
+## UX decisions
+
+- **Conversation to artefact.** Chat is the input. The outfit is the output and stays on screen. The studio has three columns on desktop (Stylist, Look, Style DNA with saved looks). On mobile it becomes four tabs.
+- **Style DNA is something you edit, not a quiz.** Palette, occasion, aesthetic, silhouette, fit and budget are controls. Each change shows a "What changed" diff, so the effect of a preference is visible. Until you choose something, the screen is labelled as a sample profile.
+- **Honest scores.** A look's score is rule points from visible factors. It isn't a confidence figure. "Why this look" lists the points each factor contributed.
+- **Locks make edits safe.** Lock a piece, then swap, ask for something cheaper or more formal, and the locked piece survives.
+- **Failure states give a next step.** If the budget can't produce a complete outfit, the studio states the cheapest possible look (₹3,397) and offers a one-tap budget raise.
+- **Provenance everywhere.** Where a result came from is always visible, so the demo can't be mistaken for a live model.
+- **Cinematic, restrained visual identity.** Real photography, Playfair Display and Inter, a deep neutral palette, and motion used for depth (hero parallax, a pointer tilt on fine pointers) rather than decoration.
+- **Mobile first.** Tested from 320px to 1440px, with touch targets of at least 44px.
+
+## Recommendation architecture
+
+```
+ chat message / Style DNA controls
+        │
+        ▼
+ intent parser ──► DNA profile (palette, occasion, aesthetic, silhouette, fit, budget)
+        │
+        ▼
+ candidate pieces (20 sample garments, illustrative INR prices)
+        │   structural rules: dress OR top+bottom, one pair of shoes,
+        │   at most one layer, at most one accessory, within budget, locks kept
+        ▼
+ scoring: palette 25 · occasion 25 · aesthetic 15 · silhouette 15 · fit 10 · saved looks 10
+        │   unchosen factors are skipped and the rest re-weighted to 100
+        ▼
+ best look + alternatives + "why this look"       source: rules
+        │
+        └─ optional, server-side only, when a key exists:
+           Claude picks from the engine's shortlist
+           client re-validates (budget, locks, structure, ids)
+           invalid pick → fall back to rules, with a visible note    source: claude
+```
+
+- The engine in `src/lib/styledna/*` is pure and deterministic. The same inputs give the same look.
+- Edits (swap, lock, cheaper, more formal, add a layer) are always rule-based.
+- `src/server/stylingApi.ts` is shared by the Vite dev middleware and the Vercel function `api/styling/[action].ts`. The `status` action only reports whether a key exists. It never calls a model.
+- Details: [`docs/STUDIO.md`](docs/STUDIO.md).
+
+## Features
+
+| Feature | What it does today |
+|---|---|
+| Homepage | Cinematic hero with parallax, a prompt box that opens the studio with your request, a live Style DNA demo, and a gallery. |
+| Stylist chat | Keyword-based parsing of occasion, colours, budget and edit requests. Replies are labelled by source. Unrecognised input gets an honest "did not recognise" reply. |
+| Look canvas | A complete outfit with a running total, a score, and the reasons for each piece. |
+| Garment replacement | Per-piece "Alternatives" with the score change for each. Locks survive swaps. |
+| Style DNA | Editable preferences with a diff of what changed. A budget of ₹2,000 to ₹25,000 in ₹500 steps. |
+| Saved looks | Save, compare, delete. Persisted in the browser (localStorage). Saved looks feed back into scoring. |
+| Your clothes | Upload a JPG, PNG or WebP, tag it by hand, and use it in looks. Other file types are rejected with a message. |
+| Accessibility | axe-core is clean on both pages at six widths. Keyboard and focus tested. Not tested with a screen reader. |
+
+## Verification
+
+All figures are from the final commits.
+
+- Unit and component tests: `npm test` passes **181 of 181** (10 files). `npm run lint` and `npm run build` are clean.
+- Browser journey (Playwright): 27 of 27 on desktop and on mobile against the dev server. A mocked-model run passes 9 of 9.
+- Deployed preview, checked in a real Chrome session: a 23-step user journey passes. A 12-combination audit from 320px to 1440px found no overflow, broken images or targets under 44px. axe is clean on the homepage and all four studio tabs.
+- Public access: the preview was fetched without credentials (no cookies, no login redirect) and returned 200 on `/`, `/atelier` and `POST /api/styling/status` (`{"ai":false}`).
+
+## Limitations
+
+- Claude has never been called live. The AI path is verified against a mock only.
+- The catalogue is 20 sample garments with illustrative prices. Nothing is for sale and there are no real product links.
+- The request parser is keyword-based. It handles the phrasing patterns it was written for, not free-form language.
+- Uploaded clothes are scored on colour only and tagged by hand unless the Claude path is connected.
+- `/api/styling/*` has no rate limiting or spend cap. Add one before ever enabling a paid key.
+- No screen-reader testing (VoiceOver, NVDA, JAWS) has been done.
+- `vite preview` has no API route. Use `npm run dev` for the full app locally.
+- `docs/FEATURES.md` and `docs/AI_ARCHITECTURE.md` describe an earlier iteration and are marked as historical.
+
+## Run it
 
 ```bash
 git clone https://github.com/uditsharma-ux/linguistics.git
 cd linguistics
 npm install
-```
-
-### Claude API key (AI styling)
-
-The AI styling service (`src/lib/anthropic/`) reads `ANTHROPIC_API_KEY` from the environment.
-
-```bash
-cp .env.example .env
-# then edit .env and set ANTHROPIC_API_KEY (get a key at https://console.anthropic.com)
-```
-
-- `.env` is gitignored — never commit it.
-- Keep the variable name as-is: do **not** prefix it with `VITE_`, which would inline the key into the browser bundle.
-- The client is meant to run server-side (API route / serverless function), not in the browser.
-- Tests mock the API and need no key: `npm test tests/lib/anthropic/styling.test.ts`.
-
-### Development
-
-```bash
-npm run dev
-```
-
-Starts the dev server at `http://localhost:5173/` with hot module reloading.
-
-### Build
-
-```bash
+npm run dev        # http://localhost:5173
+npm test           # Vitest
+npm run lint
 npm run build
 ```
 
-Generates optimized production build in `dist/` folder.
+Browser checks (Python Playwright) are described in [`e2e/README.md`](e2e/README.md).
 
-### Preview
+### Optional: enable Claude
 
-```bash
-npm run preview
-```
+Set `ANTHROPIC_API_KEY` in `.env` (see `.env.example`) or in the host's environment variables. The key is read only on the server. Never prefix it with `VITE_`. Using it incurs API costs, so it is **off** in the public demo.
 
-Preview production build locally before deployment.
+## Stack
 
-## Features
-
-### Homepage
-- Editorial hero section with animated headline: "Style, intelligently defined"
-- Clear call-to-action guiding users to the AI stylist
-- Sophisticated motion design with staggered reveals
-
-### AI Stylist
-- Conversational interface for styling assistance
-- Example prompts:
-  - "Style me for a dinner date"
-  - "Build an old-money aesthetic outfit"
-  - "Find outfits that complement my wardrobe"
-  - "Help me style this jacket"
-- Real-time message rendering with animations
-- Mock AI responses (ready for real API integration)
-
-### Design System
-- **Colors:** Warm ivory (#F7F6F2), deep burgundy (#58252D), text gray (#777777)
-- **Typography:** Playfair Display (serif headlines), Inter (UI text)
-- **Spacing:** Consistent token system (xs–2xl)
-- **Components:** Button, Input, Badge, Loading, Card with built-in animations
-
-## Project Structure
-
-```
-src/
-├── components/
-│   ├── common/           # Design system components
-│   ├── features/         # Feature components (HeroSection, AIPromptComposer, ConversationalChat)
-│   ├── layout/           # Layout components (Header)
-│   └── pages/            # Page components (HomePage, StylistPage)
-├── store/                # Zustand state management
-├── services/             # AI service layer (mock responses)
-├── config/               # Design tokens
-├── styles/               # Global styles with Tailwind
-└── App.tsx               # Main app with React Router
-```
-
-## Build Output
-
-| Metric | Value |
-|--------|-------|
-| JavaScript | 336 kB (113 kB gzipped) |
-| CSS | 8.92 kB |
-| Errors | 0 |
-| Warnings | 0 |
-
-## Deployment
-
-LINGUISTICS is ready to deploy to:
-- **Vercel** (recommended) — Connect your repo for auto-deploys
-- **Netlify** — Same process, drag-and-drop `dist/` folder
-- **GitHub Pages** — Enable in repo settings
-
-## Next Steps (Phase 2)
-
-- Real authentication (login/signup)
-- Actual AI API integration (OpenAI or similar)
-- Digital wardrobe management
-- Style profile creation and persistence
-- Outfit collections and favorites
-- Real image upload and processing
-
-## Design Philosophy
-
-LINGUISTICS prioritizes luxury and editorial sophistication:
-- **No conventional SaaS aesthetics** — Custom design system
-- **Generous whitespace** — Room to breathe
-- **High-end fashion sensibilities** — Curated color palette and typography
-- **Smooth interactions** — Every microinteraction purposeful
-- **Accessible by default** — Semantic HTML, keyboard navigation, contrast ratios
+React 18, TypeScript, Vite, Tailwind CSS, Zustand (persisted), framer-motion, react-router-dom, Vitest, oxlint. Fonts are self-hosted (`@fontsource-variable/playfair-display` and `@fontsource-variable/inter`). Deployed on Vercel.
 
 ## License
 
 MIT
-
-## Author
-
-Udit Sharma — [uditsharma2526@gmail.com](mailto:uditsharma2526@gmail.com)
-
----
-
-**Built with React, TypeScript, Tailwind CSS, and Framer Motion** ✨
-
-## Quality checks
-
-```bash
-npm test               # unit/component tests (Vitest)
-npm run build && npx vite preview --port 4173 &
-npm run test:e2e       # Playwright E2E + screenshots (needs Chrome; CHROME_PATH to override)
-npm run test:a11y      # axe-core scan, results in docs/axe-results.json
-```
-
-See `docs/FEATURES.md` (features, results, known limitations) and `docs/AI_ARCHITECTURE.md`.

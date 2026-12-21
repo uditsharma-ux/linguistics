@@ -1,5 +1,7 @@
 # Features, QA results and known limitations
 
+> **Historical document.** Written for an earlier iteration of the project (before the Style DNA studio). It is kept for its QA history and no longer describes the current app. See `README.md` and `docs/STUDIO.md` for current behaviour.
+
 Verified 2026-12-21 against the production build (`npm run build && vite preview`), Chrome 158 headless.
 
 ## Implemented features

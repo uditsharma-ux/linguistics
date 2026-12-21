@@ -1,5 +1,7 @@
 # AI Architecture
 
+> **Historical document.** Written for an earlier iteration of the project (before the Style DNA studio). It is kept for its QA history and no longer describes the current app. See `README.md` and `docs/STUDIO.md` for current behaviour.
+
 How LINGUISTICS turns a chat message or a photo into an outfit with Claude.
 
 ## 1. Request flow
