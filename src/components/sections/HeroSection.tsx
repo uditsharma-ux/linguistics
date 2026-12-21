@@ -12,7 +12,7 @@ import { ENTRANCE_S, ENTRANCE_TRANSITION } from '../../lib/motion';
 import { LazyImage } from '../common/LazyImage';
 
 export const HERO_IMAGE = {
-  src: '/images/hero-editorial.svg',
+  src: '/images/hero-background.png',
   alt: 'Editorial studio scene: a burgundy tailored coat in soft low light against a charcoal backdrop',
   width: 1920,
   height: 1080,

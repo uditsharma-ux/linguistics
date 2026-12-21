@@ -56,7 +56,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         height={height}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        {...(priority ? { fetchPriority: 'high' as const } : {})}
+        fetchPriority={priority ? 'high' : 'low'}
         onLoad={() => setLoaded(true)}
         className={`h-full w-full object-cover ${
           interactive ? IMAGE_ZOOM_CLASS : 'transition-opacity duration-300'

@@ -29,7 +29,7 @@ export const VALUE_PROPS: ValueProp[] = [
     id: 'personalized',
     title: 'Personalized',
     copy: 'Your proportions, palette and occasions shape every recommendation. Nothing generic, nothing off the rack.',
-    image: '/images/value-personalized.svg',
+    image: '/images/value-personalized.webp',
     imageAlt: 'A single tailored garment shown alone, suggesting a considered, personal wardrobe',
     icon: (
       <svg {...iconProps}>
@@ -42,7 +42,7 @@ export const VALUE_PROPS: ValueProp[] = [
     id: 'ai-powered',
     title: 'AI-Powered',
     copy: 'A stylist that understands cut, fabric and colour, and explains why a look works before you commit.',
-    image: '/images/value-ai-powered.svg',
+    image: '/images/value-ai-powered.webp',
     imageAlt: 'A draped dark garment in studio light, representing precise, intelligent curation',
     icon: (
       <svg {...iconProps}>
@@ -54,7 +54,7 @@ export const VALUE_PROPS: ValueProp[] = [
     id: 'instant',
     title: 'Instant',
     copy: 'Describe the moment and receive a complete outfit in seconds, ready to refine, swap and save.',
-    image: '/images/value-instant.svg',
+    image: '/images/value-instant.webp',
     imageAlt: 'A burgundy piece against a dark ground, evoking an effortless, ready-to-wear moment',
     icon: (
       <svg {...iconProps}>

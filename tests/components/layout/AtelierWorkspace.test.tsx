@@ -92,7 +92,7 @@ describe('AtelierWorkspace (desktop/tablet 60/40)', () => {
     expect(root.className).toContain('h-[calc(100vh-56px)]');
   });
 
-  it('separates panels with a 1px light-gray (#E0E0E0) border divider', () => {
+  it('separates panels with a subtle burgundy border divider', () => {
     render(
       <AtelierWorkspace>
         <p>a</p>
@@ -101,7 +101,7 @@ describe('AtelierWorkspace (desktop/tablet 60/40)', () => {
     );
     const left = screen.getByTestId('atelier-conversation-panel');
     expect(left.className).toMatch(/(^|\s)border-r(\s|$)/);
-    expect(left.className).toContain('border-border-light'); // token = #E0E0E0
+    expect(left.className).toContain('border-burgundy-dark/30');
   });
 
   it('lets both panels scroll independently', () => {
