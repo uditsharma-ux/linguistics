@@ -18,6 +18,7 @@ import {
   validateCombo,
   type Constraints,
 } from '../lib/styledna/compose';
+import { CATALOG } from '../lib/styledna/catalog';
 import { planEdits } from '../lib/styledna/edits';
 import { findForRequirement } from '../lib/styledna/requirements';
 import { inr, TONE_LABEL } from '../lib/styledna/format';
@@ -248,6 +249,11 @@ function presentWithRequirements(parsed: ParsedRequest): void {
   };
   for (const r of parsed.requirements) {
     const { exact, closest } = findForRequirement(r, st.owned);
+    const lockedHere = [...CATALOG, ...st.owned].find((g) => locks.includes(g.id) && g.slot === r.slot && !exact.some((e) => e.id === g.id));
+    if (lockedHere && exact.length) {
+      notes.push(`I have ${r.phrase} (${exact[0].name}), but your ${SLOT_LABEL[r.slot].toLowerCase()} is locked to the ${lockedHere.name}. Unlock it and ask again.`);
+      continue;
+    }
     const pick = best(exact);
     if (pick) {
       locks.push(pick.g.id);

@@ -252,4 +252,12 @@ describe('explicit garment requirements', () => {
     expect(bottom().id).toBe('g-maxi-skirt');
     expect(lastAssistant().content).not.toMatch(/do not have/i);
   });
+
+  it('says so when a locked piece blocks an exact match, instead of blaming the budget', async () => {
+    await sendMessage('black trousers for dinner');
+    await sendMessage('Keep the Pleated Wide Trousers');
+    await sendMessage('Dinner, black skirt, under ₹15,000');
+    expect(lastAssistant().content).toMatch(/bottom is locked to the Pleated Wide Trousers/);
+    expect(lastAssistant().content).not.toMatch(/does not fit your budget/);
+  });
 });
